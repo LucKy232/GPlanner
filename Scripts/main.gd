@@ -66,15 +66,6 @@ var using_cursor_image: bool = false
 var is_at_startup: bool = true
 var last_window_mode: Window.Mode = Window.Mode.MODE_WINDOWED		## When going to borderless fullscreen, remember the last Window.Mode
 
-# DEBUG
-func _on_undo_redo_version_changed(id: int) -> void:
-	if !canvases.has(id):
-		return
-	var count: int = canvases[id].undo_redo.get_history_count()
-	print("%1d Actions | New action: %s" % [count, canvases[id].undo_redo.get_current_action_name()])
-	#for i in range(count):
-		#print("%d: %s" % [i, canvases[id].undo_redo.get_action_name(i)])
-
 
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)		# Don't automatically quit
@@ -197,7 +188,6 @@ func _process(_delta):
 			canvases[cc].undo_redo.undo()
 			input_repeat_timer.start(0.5 if first_input_repeat else 0.1)
 			first_input_repeat = false
-			canvases[cc].canvas_changed()	# TODO drawings changed if undo type
 	if Input.is_action_pressed("ui_redo", true) and input_enabled and (input_repeat_timer.is_stopped() or first_input_repeat):
 		if canvases.has(cc) and canvases[cc].undo_redo.has_redo():
 			var last_action_id: int = canvases[cc].undo_redo.get_current_action() + 1
@@ -205,7 +195,6 @@ func _process(_delta):
 			canvases[cc].undo_redo.redo()
 			input_repeat_timer.start(0.5 if first_input_repeat else 0.1)
 			first_input_repeat = false
-			canvases[cc].canvas_changed()	# TODO drawings changed if redo type
 	if Input.is_action_just_released("ui_undo") or Input.is_action_just_released("ui_redo"):
 		first_input_repeat = true
 	
@@ -434,8 +423,6 @@ func new_file(add_canvas: bool, show_status: bool = true) -> int:
 		new_canvas.cycle_zoom_levels = cycle_zoom_levels
 		new_canvas.undo_redo = UndoRedo.new()
 		new_canvas.undo_redo.max_steps = max_undo_steps
-		# NOTE Signal for debug, remove
-		new_canvas.undo_redo.version_changed.connect(_on_undo_redo_version_changed.bind(new_canvas.id))
 		drawing_manager.add_canvas_drawing_group(new_canvas.id, new_canvas.undo_redo)
 		new_canvas.drawing_manager = drawing_manager
 		new_canvas.save_state.is_created = true
@@ -665,9 +652,9 @@ func load_opened_file_paths(path: String) -> int:
 			var current = int(data["CurrentID"])
 			if data.has("WindowState"):
 				restore_window_state(data["WindowState"])
-			if data.has("DefaultFont"):
+			if data.has("DefaultFont") and data["DefaultFont"].size() > 0:
 				style_settings.set_default_font_settings_from_dict(data["DefaultFont"])
-			if data.has("UIFont"):
+			if data.has("UIFont") and data["UIFont"].size() > 0:
 				style_settings.set_ui_font_settings_from_dict(data["UIFont"])
 			for f in files:
 				if files[f] != "":

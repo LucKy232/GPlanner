@@ -251,7 +251,7 @@ func update_font_settings_panel_from_preset(preset: PresetStyle) -> void:
 
 
 func check_font_name_exists(font_name: String) -> void:
-	var exists: bool = font_name_dict.has(font_name)
+	var exists: bool = font_name_dict.has(font_name) or font_name == "" or font_name == " "
 	if exists:
 		font_name_exists.visible = false
 	else:
