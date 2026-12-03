@@ -261,8 +261,6 @@ func connect_signals() -> void:
 	settings_drawer.priority_filter.value_changed.connect(_on_priority_filter_value_changed)
 	
 	drawing_manager.requested_status_message.connect(_on_drawing_manager_status_message)
-	drawing_manager.forced_save_started.connect(_on_drawing_manager_forced_save_started)
-	drawing_manager.forced_save_ended.connect(_on_drawing_manager_forced_save_ended)
 	drawing_manager.added_clipboard_image.connect(_on_drawing_manager_added_clipboard_image)
 	drawing_manager.clipboard_images_changed.connect(_on_drawing_manager_clipboard_images_changed)
 	
@@ -464,13 +462,8 @@ func connect_planner_canvas_signals(new_canvas: PlannerCanvas) -> void:
 
 # DrawingManager screenshots & saves the images & sends a signal when it's done
 func save_images() -> void:
-	var file_name_short: String = canvases[cc].get_file_name_short()
-	if !drawing_manager.has_folder_path(cc):
-		drawing_manager.set_folder_path(cc, str("%s %s" % [file_name_short, Time.get_datetime_string_from_system().replace(":", "")]))
-	
 	drawing_manager.finished_saving.connect(_on_drawing_manager_finished_saving.bind(cc), CONNECT_ONE_SHOT)
-	var needs_save: bool = drawing_manager.save_if_canvas_drawing_group_has_changes(cc)
-	if needs_save:
+	if drawing_manager.save_if_canvas_drawing_group_has_changes(cc):
 		prepare_to_save_images_lock_UI()
 
 
@@ -1359,16 +1352,6 @@ func _on_drawing_manager_finished_saving(save_canvas: int) -> void:
 
 func _on_drawing_manager_status_message(message: String) -> void:
 	status_bar.update_status_file(message, GlobalColors.ui_yellow)
-
-
-func _on_drawing_manager_forced_save_started() -> void:
-	status_bar.update_status_file("Need to capture images to reduce VRAM usage", GlobalColors.ui_red)
-	prepare_to_save_images_lock_UI()
-
-
-func _on_drawing_manager_forced_save_ended() -> void:
-	status_bar.update_status_file("Done capturing images to reduce VRAM usage", GlobalColors.ui_green)
-	finish_saving_images_unlock_UI()
 
 
 func _on_drawing_tool_box_item_selected(index: Enums.DrawingTool) -> void:

@@ -7,7 +7,7 @@ var width: int
 var height: int
 ## To keep this capped at 100% size under >100% zoom, modify the coordinates at which to draw to when canvas has a different zoom level
 var capped_zoom: float = 1.0
-var type: int = -1
+var type: Enums.DrawingTool = Enums.DrawingTool.PENCIL
 var is_mask: bool = false
 var is_finished: bool = false
 var used_rect: Rect2i
@@ -54,16 +54,15 @@ func draw_brush_line(p1: Vector2, p2: Vector2, c: Color, brush_size: float, pres
 
 func draw_pencil(p1: Vector2, p2: Vector2, c: Color, pencil_size: int) -> void:
 	pencil_size = clamp(pencil_size, 0, pixel_brushes.size() - 1)
-	
-	if width != size.x or height != size.y:
+	if width != int(size.x) or height != int(size.y):
+		print("NEW")
 		init_image(int(size.x), int(size.y))
-	
 	for pixel in Geometry2D.bresenham_line(p1 * capped_zoom, p2 * capped_zoom):
 		for off in pixel_brushes[pencil_size]:
 			var pxl := Vector2i(pixel.x + off[0], pixel.y + off[1])
 			if (pxl.x > 0 and pxl.x < width) and (pxl.y > 0 and pxl.y < height):
 				image.set_pixel(pxl.x, pxl.y, c)
-	texture = ImageTexture.create_from_image(image)
+	texture.update(image)
 
 
 func make_mask() -> void:

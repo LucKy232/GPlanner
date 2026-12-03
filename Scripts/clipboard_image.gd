@@ -15,11 +15,11 @@ class_name ClipboardImage extends Control
 @onready var area_2d_move: Area2D = $Area2DMove
 @onready var area_2d_resize: Area2D = $Area2DResize
 var serialized_data: String = ""	## Set on file load from .json
-var cached_position: Vector2 = Vector2.ZERO 	## To be read by a different thread
-var cached_scale: float = 1.0					## To be read by a different thread
+var cached_position: Vector2 = Vector2.ZERO 	## To be read by a different thread, used on save
+var cached_scale: float = 1.0					## To be read by a different thread, used on save
 var image_size: Vector2 = Vector2.ZERO
 var image: Image
-var save: bool = true		## Used to check which images to save to disk
+var to_save: bool = true		## Used to check which images to save to disk
 var resize_area_active: bool = false
 var is_resizing: bool = false
 var is_loaded: bool = false
@@ -29,7 +29,6 @@ signal mouse_pressed
 
 
 func update_from_image(img: Image) -> void:
-	#print("update_from_image")
 	image_size = Vector2(img.get_size())
 	cached_scale = 1.0
 	texture_rect.texture = ImageTexture.create_from_image(img)
@@ -44,10 +43,12 @@ func update_from_image(img: Image) -> void:
 
 
 func load_from_dict(dict: Dictionary, create_image: bool = true) -> void:
-	#print("load_from_dict")
 	serialized_data = dict["serialized_data"]
 	var pos: Vector2 = Vector2(dict["pos_x"], dict["pos_y"])
 	var scl: float = dict["scale"]
+	if dict.has("in_front_of_drawings"):
+		var value: bool = bool(dict["in_front_of_drawings"])
+		toggle_in_front_of_drawings(value, true)
 	position = pos
 	texture_rect.scale = Vector2(scl, scl)
 	cached_position = pos
@@ -57,7 +58,6 @@ func load_from_dict(dict: Dictionary, create_image: bool = true) -> void:
 
 
 func load_image_from_data() -> void:
-	#print("load_image_from_data")
 	var raw: PackedByteArray = Marshalls.base64_to_raw(serialized_data)
 	if raw.size() > 0:
 		free_image()
@@ -68,7 +68,6 @@ func load_image_from_data() -> void:
 
 
 func redraw_texture_from_image() -> void:
-	#print("redraw_texture_from_image")
 	texture_rect.texture = ImageTexture.create_from_image(image)
 	texture_rect.size = image_size
 	main_shape.shape = main_shape.shape.duplicate()
@@ -106,13 +105,7 @@ func get_serialized_data_from_texture() -> String:
 	return serialized_data
 
 
-#func update_serialized_image_data() -> void:
-	#var imgdata: PackedByteArray = image.save_png_to_buffer()
-	#serialized_data = Marshalls.raw_to_base64(imgdata)
-
-
 func reset_texture_rect_scale() -> void:
-	#print("reset_texture_rect_scale")
 	texture_rect.scale = Vector2(cached_scale, cached_scale)
 	texture_rect.size = image_size
 	cached_scale = cached_scale
@@ -142,7 +135,6 @@ func set_new_scale_no_signal(new_scale: Vector2) -> void:
 
 
 func to_json() -> Dictionary:
-	#print("to_json")
 	var dict: Dictionary
 	if serialized_data == "":
 		dict["serialized_data"] = get_serialized_data_from_texture()
@@ -151,11 +143,11 @@ func to_json() -> Dictionary:
 	dict["pos_x"] = cached_position.x
 	dict["pos_y"] = cached_position.y
 	dict["scale"] = cached_scale
+	dict["in_front_of_drawings"] = order_button.button_pressed
 	return dict
 
 
 func unload() -> void:
-	#print("unload")
 	texture_rect.texture = ImageTexture.new()
 	image = Image.new()
 	is_loaded = false
@@ -163,7 +155,20 @@ func unload() -> void:
 
 func toggle_visible_and_save(toggled_on: bool) -> void:
 	visible = toggled_on
-	save = toggled_on
+	to_save = toggled_on
+
+
+func toggle_in_front_of_drawings(toggled_on: bool, update_button: bool = false) -> void:
+	if toggled_on:
+		z_index = -2
+		order_button.icon = IMAGE_FRONT_TEXTURE
+		order_button.tooltip_text = "Image in front"
+	else:
+		z_index = -4
+		order_button.icon = DRAWING_FRONT_TEXTURE
+		order_button.tooltip_text = "Drawings in front"
+	if update_button:
+		order_button.set_pressed_no_signal(toggled_on)
 
 
 func _on_hide_button_pressed() -> void:
@@ -171,7 +176,6 @@ func _on_hide_button_pressed() -> void:
 
 
 func toggle_input(toggled_on: bool) -> void:
-	#print("toggle_input(%s)" % [str(toggled_on)])
 	if input_enabled == toggled_on:
 		return
 	if toggled_on:
@@ -188,14 +192,7 @@ func toggle_input(toggled_on: bool) -> void:
 
 
 func _on_order_button_toggled(toggled_on: bool) -> void:
-	if toggled_on:
-		z_index = -2
-		order_button.icon = IMAGE_FRONT_TEXTURE
-		order_button.tooltip_text = "Image in front"
-	else:
-		z_index = -4
-		order_button.icon = DRAWING_FRONT_TEXTURE
-		order_button.tooltip_text = "Drawings in front"
+	toggle_in_front_of_drawings(toggled_on)
 
 
 func _on_area_2d_move_mouse_entered() -> void:

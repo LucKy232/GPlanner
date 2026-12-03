@@ -4,7 +4,6 @@ var image: Image
 var has_changes: bool = false		## Used to check which images to save to disk
 var is_invisible: bool = true		## Used to check which image paths to save
 var is_loaded: bool = false
-var file_path: String = ""			## Set on file load from .json or on save CanvasDrawingGroup:save_all_images_to_folder()
 var serialized_data: String = ""	## Set on file load from .json
 
 
@@ -56,10 +55,6 @@ func unload() -> void:
 	texture = ImageTexture.new()
 	image = Image.new()
 	is_loaded = false
-
-
-func load_from_path() -> void:
-	image = Image.load_from_file(file_path)
 
 
 func load_image_from_data() -> void:

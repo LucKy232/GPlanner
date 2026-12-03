@@ -18,8 +18,6 @@ var current_stroke: TempDrawingAction
 var past_drawing_actions: Array[TempDrawingAction]
 ## When undo-ing, the last TempDrawingAction from past_drawing_actions gets removed and placed here
 var future_drawing_actions: Array[TempDrawingAction]
-## When past_drawing_actions is full, the front TempDrawingAction gets removed and placed here
-var past_actions_overflow: Array[TempDrawingAction]
 var moving_images: Dictionary[ClipboardImage, bool]	## To only move 1 image at a time??
 var regions: Dictionary[Vector2i, DrawingRegion]
 var clipboard_images: Array[ClipboardImage]
@@ -29,13 +27,9 @@ var eraser_material: CanvasItemMaterial			## CanvasItemMaterial.BLEND_MODE_SUB s
 var mask_eraser_material: CanvasItemMaterial	## CanvasItemMaterial.BLEND_MODE_MUL set up in init()
 
 var CANVAS_SIZE: Vector2 = Vector2(20000.0, 10000.0)
-var MAX_PAST_ACTIONS: int = 100	## Actions available to undo.
-var FORCE_SAVE_REQUEST_KB_LIMIT: float = 512000.0	## When the force_save_request signal will be triggered, (used_temp_data_kb + used_overflow_data_kb is measured currently). A message will be sent using StatusBar via force_save_message signal at 75% of this value.
-var folder_path: String = ""	## Folder inside user:// in which the images are stored, created on save_images() inside main.gd or loaded on rebuild_canvas_state() inside planner_canvas.gd
 var size: Vector2
 var current_zoom: float = 1.0
 var used_temp_data_kb: float = 0.0		## Counts the image sizes of past_drawing_actions
-var used_overflow_data_kb: float = 0.0	## Counts the image sizes of past_actions_overflow
 var image_load_tasks: Dictionary[int, Vector2i]			## Used to check if the task is finished to then render the texture (can only be done on main thread).
 var regions_being_loaded: Dictionary[Vector2i, bool]	## Bool not used, just searching the hash map to not cycle trough all regions or use array search.
 var clipboard_image_load_tasks: Dictionary[int, ClipboardImage]
@@ -47,12 +41,8 @@ var is_at_startup: bool = true		## Used to not emit clipboard_images_changed whe
 var is_loading: bool = false
 var undo_redo: UndoRedo = null
 
-## Emits when 75% of FORCE_SAVE_REQUEST_KB_LIMIT is reached to inform the user that they should save.
-signal force_save_message
-## Emits when FORCE_SAVE_REQUEST_KB_LIMIT is reached to force save in order to save VRAM.
-signal force_save_request
 @warning_ignore("unused_signal")
-## Emits to give a progress message to be displayed when images are saved. Used inside a call_deferred, due to save_all_images_to_folder() being called from a different thread
+## Emits to give a progress message to be displayed when images are saved. Used inside a call_deferred, due save being called from a different thread
 signal saving_images_to_disk
 ## Emitted when all regions are visible, used when screenshotting images changes to ensure all are loaded
 signal all_drawing_regions_visible
@@ -150,7 +140,7 @@ func _on_undo_redo_version_changed() -> void:
 func free_unsaved_clipboard_images() -> void:
 	var to_delete: Array[ClipboardImage]
 	for img in clipboard_images:
-		if !img.visible and !img.save:
+		if !img.visible and !img.to_save:
 			to_delete.append(img)
 	for img in to_delete:
 		clipboard_images.erase(img)
@@ -163,7 +153,7 @@ func has_changes() -> bool:
 	return false
 
 
-func receive_coords(p1: Vector2, p2: Vector2, settings: DrawingSettings, pressure: float) -> void:
+func draw_stroke(p1: Vector2, p2: Vector2, settings: DrawingSettings, pressure: float) -> void:
 	var to_set_material: bool = true if current_stroke.type != settings.selected_tool else false
 	if settings.selected_tool == Enums.DrawingTool.BRUSH:
 		if to_set_material:
@@ -237,12 +227,6 @@ func setup_eraser_shader() -> void:
 
 
 func end_stroke() -> void:
-	if past_drawing_actions.size() >= MAX_PAST_ACTIONS:
-		var front_action: TempDrawingAction = past_drawing_actions.pop_front()
-		past_actions_overflow.append(front_action)
-		used_temp_data_kb -= front_action.data_usage_kb
-		used_overflow_data_kb += front_action.data_usage_kb
-	
 	if RenderingServer.frame_post_draw.is_connected(_on_post_render):
 		end_brush_stroke()
 	if RenderingServer.frame_post_draw.is_connected(_on_post_render_eraser):
@@ -255,8 +239,6 @@ func end_stroke() -> void:
 		past_drawing_actions.append(current_stroke)
 		#current_stroke.mouse_pressed.connect(_on_temp_drawing_action_mouse_pressed.bind(current_stroke))
 	used_temp_data_kb += current_stroke.data_usage_kb
-	check_save_request_needed()
-	
 	current_stroke = add_temp_drawing_action()
 	# If inputting a new action, can't redo anymore so delete the future actions
 	for i in future_drawing_actions.size():
@@ -288,14 +270,6 @@ func end_eraser_brush_stroke() -> void:
 	current_stroke.set_final_texture(prev_img)
 
 
-func check_save_request_needed() -> void:
-	#print("%03d %0.0fkb actions %03d %0.0fkb overflow actions" % [past_drawing_actions.size(), used_temp_data_kb, past_actions_overflow.size(), used_overflow_data_kb])
-	if used_temp_data_kb + used_overflow_data_kb > FORCE_SAVE_REQUEST_KB_LIMIT:
-		force_save_request.emit()
-	elif used_temp_data_kb + used_overflow_data_kb > FORCE_SAVE_REQUEST_KB_LIMIT * 0.75:
-		force_save_message.emit("Consider saving to free %0.0fMb VRAM. WIll force save changes at %0.0fMb" % [(used_temp_data_kb + used_overflow_data_kb) / 1024.0, FORCE_SAVE_REQUEST_KB_LIMIT / 1024.0])
-
-
 func undo_drawing_action() -> bool:
 	if past_drawing_actions.size() == 0:
 		return false
@@ -324,29 +298,6 @@ func make_drawing_actions_permanent() -> Array[Vector2i]:
 		for r in requests:
 			if !all_requests.has(r):
 				all_requests.append(r)
-	for action in past_actions_overflow:
-		var requests = action.occupied_regions
-		for r in requests:
-			if !all_requests.has(r):
-				all_requests.append(r)
-	return all_requests
-
-
-func make_past_and_overflow_actions_permanent(past_ratio: float) -> Array[Vector2i]:
-	past_ratio = clampf(past_ratio, 0.0, 1.0)
-	var past_action_count: int = int(past_ratio * past_drawing_actions.size())
-	for count in range(past_action_count):
-		var front_action: TempDrawingAction = past_drawing_actions.pop_front()
-		past_actions_overflow.append(front_action)
-		used_temp_data_kb -= front_action.data_usage_kb
-		used_overflow_data_kb += front_action.data_usage_kb
-	toggle_past_drawing_actions(false)
-	var all_requests: Array[Vector2i] = []
-	for action in past_actions_overflow:
-		var requests = action.occupied_regions
-		for r in requests:
-			if !all_requests.has(r):
-				all_requests.append(r)
 	return all_requests
 
 
@@ -357,21 +308,7 @@ func clear_all_drawing_actions() -> void:
 	for action in future_drawing_actions:
 		action.queue_free()
 	future_drawing_actions.clear()
-	for action in past_actions_overflow:
-		action.queue_free()
-	past_actions_overflow.clear()
-	used_overflow_data_kb = 0.0
 	used_temp_data_kb = 0.0
-
-
-func clear_all_overflow_actions() -> void:
-	for action in future_drawing_actions:
-		action.queue_free()
-	future_drawing_actions.clear()
-	for action in past_actions_overflow:
-		action.queue_free()
-	past_actions_overflow.clear()
-	used_overflow_data_kb = 0.0
 
 
 func clear_all_clipboard_images() -> void:
@@ -427,6 +364,7 @@ func add_clipboard_image(image: Image, pos: Vector2, scl: Vector2) -> void:
 	ci.update_from_image(image)
 	connect_clipboard_image_signals(ci)
 	ci.position = -pos / scl.x + get_viewport_rect().size * 0.5 / scl.x - image.get_size() * 0.5
+	ci.cached_position = ci.position
 	clipboard_images.append(ci)
 	if !clipboard_image_changes and !is_at_startup:
 		clipboard_image_changes = true
@@ -485,7 +423,6 @@ func resize(s: Vector2) -> void:
 		current_stroke.init_image(int(s.x), int(s.y))
 
 
-# -------- .json save method: Saving all images directly inside the .json file -------- 
 # SAVE .PNG DATA IN JSON DICTIONARY
 func save_all_images_to_json() -> void:
 	var dict: Dictionary
@@ -502,7 +439,7 @@ func save_all_images_to_json() -> void:
 	
 	var saved_num: int = 0
 	for ci in clipboard_images.size():
-		if clipboard_images[ci].save:
+		if clipboard_images[ci].to_save:
 			dict["ci%d"%[saved_num]] = clipboard_images[ci].to_json()
 			saved_num += 1
 			call_deferred("emit_signal", "saving_images_to_disk", "Saving image data: %d / %d" % [saved_num, clipboard_images.size()])
@@ -522,7 +459,6 @@ func save_all_images_to_json() -> void:
 			regions[r].has_changes = false
 			regions[r].is_loaded = false
 			regions[r].serialized_data = ""
-			regions[r].file_path = ""
 			dict.erase("%02d-%02d"%[r.x, r.y])
 			remove_region = true
 		
@@ -558,7 +494,20 @@ func unload_all_drawing_regions_with_data() -> void:
 			ci.unload()
 
 
-# RELOAD FROM PATHS THREADED
+# RELOAD FROM DATA THREADED
+func reload_all_clipboard_images_from_data() -> bool:
+	is_loading = true
+	for ci in clipboard_images:
+		if ci.serialized_data != "" and !ci.is_loaded and !clipboard_images_being_loaded.has(ci):
+			var task_id = WorkerThreadPool.add_task(ci.load_image_from_data, false)
+			clipboard_image_load_tasks[task_id] = ci
+			clipboard_images_being_loaded[ci] = true
+	if clipboard_image_load_tasks.size() == 0:
+		return false
+	return true
+
+
+# RELOAD FROM DATA THREADED
 func reload_all_drawing_regions_from_data() -> bool:
 	is_loading = true
 	for r in regions:
@@ -566,95 +515,9 @@ func reload_all_drawing_regions_from_data() -> bool:
 			var task_id = WorkerThreadPool.add_task(regions[r].load_image_from_data, false)
 			image_load_tasks[task_id] = r
 			regions_being_loaded[r] = true
-	for ci in clipboard_images:
-		if ci.serialized_data != "" and !ci.is_loaded and !clipboard_images_being_loaded.has(ci):
-			var task_id = WorkerThreadPool.add_task(ci.load_image_from_data, false)
-			clipboard_image_load_tasks[task_id] = ci
-			clipboard_images_being_loaded[ci] = true
-	if image_load_tasks.size() == 0 and clipboard_image_load_tasks.size() == 0:
-		return false
-	return true
-
-
-# -------- Folder save method: Saving all images inside user:// folder -------- 
-# NOTE missing ClipboardImage implementation
-# SAVE FILES
-func save_all_images_to_folder() -> void:
-	var saved_num: int = 0
-	var regions_to_save: Array[Vector2i]
-	if !DirAccess.dir_exists_absolute("user://%s" % folder_path):
-		DirAccess.make_dir_absolute("user://%s" % folder_path)
-	call_deferred("emit_signal", "saving_images_to_disk", "Preparing to save images")
-	for r in regions:
-		if regions[r].prepare_image_to_save():
-			regions_to_save.append(r)
-	for save_r in regions_to_save:
-		var image_path: String = "user://%s/%02d-%02d.png" % [folder_path, save_r.x, save_r.y]
-		regions[save_r].save_image(image_path)
-		regions[save_r].file_path = image_path
-		saved_num += 1
-		call_deferred("emit_signal", "saving_images_to_disk", "Saving images to disk: %d / %d" % [saved_num, regions_to_save.size()])
-	
-	# If images get fully erased, they don't get saved in place of the old one,
-	# The old image needs to be deleted because it is outdated
-	var to_remove: Array[Vector2i] = []
-	for r in regions:
-		var remove_region: bool = false
-		if regions[r].image.is_invisible() and regions[r].has_changes:
-			#print("DrawingRegion erased ", r)
-			regions[r].is_invisible = true
-			regions[r].has_changes = false
-			regions[r].is_loaded = false
-			regions[r].file_path = ""
-			remove_region = true
-			DirAccess.remove_absolute("user://%s/%02d-%02d.png" % [folder_path, r.x, r.y])
-		regions[r].free_image()
-		if remove_region:
-			to_remove.append(r)
-	
-	for r in to_remove:
-		regions[r].queue_free()
-		regions.erase(r)
-
-
-# SAVE IMAGE PATHS
-func drawing_region_paths_to_json() -> Dictionary:
-	var dict: Dictionary = {}
-	for r in regions:
-		if !regions[r].is_invisible:
-			dict["%02d-%02d"%[r.x, r.y]] = "user://%s/%02d-%02d.png" % [folder_path, r.x, r.y]
-	return dict
-
-
-# LOAD IMAGE PATHS
-func rebuild_file_paths_from_json(dict: Dictionary) -> void:
-	for key in dict:
-		var reg_v2i: Vector2i = Vector2i(int(key.get_slice("-", 0)), int(key.get_slice("-", 1)))
-		var image_path: String = dict[key]
-		if FileAccess.file_exists(image_path):
-			add_drawing_region(reg_v2i)
-			regions[reg_v2i].file_path = image_path
-		else:
-			printerr("Drawing region (%d, %d) image file doesn't exist, check user:// folder or JSON save file" % [reg_v2i.x, reg_v2i.y])
-
-
-# RELOAD FROM PATHS THREADED
-func reload_all_drawing_regions_from_path() -> bool:
-	for r in regions:
-		if regions[r].file_path != "" and !regions[r].is_loaded and !regions_being_loaded.has(r):
-			var task_id = WorkerThreadPool.add_task(regions[r].load_from_path, false)
-			image_load_tasks[task_id] = r
-			regions_being_loaded[r] = true
 	if image_load_tasks.size() == 0:
 		return false
 	return true
-
-
-# UNLOAD IMAGES THAT HAVE A FILE PATH
-func unload_all_drawing_regions_with_path() -> void:
-	for r in regions:
-		if regions[r].file_path != "" and regions[r].is_loaded:
-			regions[r].unload()
 
 
 # ----------- INPUTS ------------
@@ -663,25 +526,9 @@ func toggle_clipboard_image_input(toggled_on: bool) -> void:
 		ci.toggle_input(toggled_on)
 
 
-func _on_clipboard_image_mouse_pressed(temp: ClipboardImage) -> void:
+func _on_clipboard_image_mouse_pressed(img: ClipboardImage) -> void:
 	moving_images.clear()
-	moving_images[temp] = true
-
-
-func _on_clipboard_image_resized(old_scale: Vector2, ci: ClipboardImage) -> void:
-	var old_position: Vector2 = ci.position
-	ci.position.x = clampf(ci.position.x, 0.0, CANVAS_SIZE.x - ci.size.x * ci.scale.x)
-	ci.position.y = clampf(ci.position.y, 0.0, CANVAS_SIZE.y - ci.size.y * ci.scale.x)
-	if !clipboard_image_changes and !is_at_startup:
-		clipboard_image_changes = true
-		clipboard_images_changed.emit()
-	#if !is_at_startup:
-	undo_redo.create_action("Scale Clipboard Image|%s" % [ci.name], UndoRedo.MERGE_ENDS)
-	undo_redo.add_undo_method(ci.set_new_scale_no_signal.bind(old_scale))
-	undo_redo.add_undo_property(ci, "position", old_position)
-	undo_redo.add_do_property(ci, "position", ci.position)
-	undo_redo.add_do_method(ci.set_new_scale_no_signal.bind(Vector2.ONE * ci.cached_scale))
-	undo_redo.commit_action(false)
+	moving_images[img] = true
 
 
 func _input(event: InputEvent) -> void:
@@ -704,7 +551,26 @@ func _input(event: InputEvent) -> void:
 			undo_redo.commit_action(false)
 
 
+func _on_clipboard_image_resized(old_scale: Vector2, ci: ClipboardImage) -> void:
+	var old_position: Vector2 = ci.position
+	ci.position.x = clampf(ci.position.x, 0.0, CANVAS_SIZE.x - ci.size.x * ci.scale.x)
+	ci.position.y = clampf(ci.position.y, 0.0, CANVAS_SIZE.y - ci.size.y * ci.scale.x)
+	if !clipboard_image_changes and !is_at_startup:
+		clipboard_image_changes = true
+		clipboard_images_changed.emit()
+	#if !is_at_startup:
+	undo_redo.create_action("Scale Clipboard Image|%s" % [ci.name], UndoRedo.MERGE_ENDS)
+	undo_redo.add_undo_method(ci.set_new_scale_no_signal.bind(old_scale))
+	undo_redo.add_undo_property(ci, "position", old_position)
+	undo_redo.add_do_property(ci, "position", ci.position)
+	undo_redo.add_do_method(ci.set_new_scale_no_signal.bind(Vector2.ONE * ci.cached_scale))
+	undo_redo.commit_action(false)
+
+
 func _on_clipboard_image_hide_pressed(ci: ClipboardImage) -> void:
+	if !clipboard_image_changes and !is_at_startup:
+		clipboard_image_changes = true
+		clipboard_images_changed.emit()
 	undo_redo.create_action("Erase Clipboard Image", UndoRedo.MERGE_DISABLE)
 	undo_redo.add_do_method(ci.toggle_visible_and_save.bind(false))
 	undo_redo.add_undo_method(ci.toggle_visible_and_save.bind(true))

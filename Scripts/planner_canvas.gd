@@ -815,7 +815,6 @@ func canvas_state_to_json() -> Dictionary:
 		"show_priorities": settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITIES],
 		"show_priority_tool": settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITY_TOOL],
 		"priority_filter_value": settings.priority_filter_value,
-		"drawing_folder_path": drawing_manager.get_folder_path(id),
 		"app_mode": settings.app_mode,
 	}
 
@@ -835,8 +834,6 @@ func rebuild_canvas_state(state: Dictionary) -> void:
 		settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITY_TOOL] = bool(state["show_priority_tool"])
 	if state.has("priority_filter_value"):
 		settings.priority_filter_value = int(state["priority_filter_value"])
-	if state.has("drawing_folder_path"):
-		drawing_manager.set_folder_path(id, state["drawing_folder_path"])
 	if state.has("app_mode"):
 		settings.app_mode = int(state["app_mode"]) as Enums.AppMode
 	changed_position.emit()
@@ -1321,7 +1318,7 @@ func _on_background_gui_input(event: InputEvent) -> void:
 			last_draw_event_position = event.position * scale + position
 			drawing_manager.resize_to_window()
 			drawing_manager.update_drawing_position_and_scale(-position, scale)
-			drawing_manager.receive_coords(last_draw_event_position, last_draw_event_position, drawing_settings, last_pressure_event)
+			drawing_manager.draw_stroke(last_draw_event_position, last_draw_event_position, drawing_settings, last_pressure_event)
 		# End drawing
 		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_released() and is_drawing:
 			is_drawing = false
@@ -1336,7 +1333,7 @@ func _on_background_gui_input(event: InputEvent) -> void:
 				if drawing_settings.direction == drawing_settings.Direction.NONE:
 					drawing_settings.find_direction(last_draw_event_position, currrent_draw_event_position)
 				currrent_draw_event_position = drawing_settings.get_next_straight_point(currrent_draw_event_position)
-			drawing_manager.receive_coords(last_draw_event_position, currrent_draw_event_position, drawing_settings, last_pressure_event)
+			drawing_manager.draw_stroke(last_draw_event_position, currrent_draw_event_position, drawing_settings, last_pressure_event)
 			last_draw_event_position = currrent_draw_event_position
 
 
