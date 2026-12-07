@@ -112,7 +112,7 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 		new_text_element.set_priority_color(priority_colors[data.priority_id])
 		select_element(new_elem_id)
 		drop_visual.visible = false
-		undo_redo.create_action("List entry to canvas|%d" % [new_text_element.id], UndoRedo.MERGE_ALL)
+		undo_redo.create_action("Dragged entry to canvas|%d" % [new_text_element.id], UndoRedo.MERGE_ALL)
 		undo_redo.add_do_method(rebuild_elements.bind({new_text_element.id : new_text_element.to_json()}))
 		undo_redo.add_do_method(remove_list_entry_by_id.bind(list_id, data.id))
 		undo_redo.add_undo_method(rebuild_list_entries_by_undo.bind(list_id, {data.order_id : data.to_json()}))
@@ -294,7 +294,7 @@ func add_object_list(at_position: Vector2, id_from_file: int = -1) -> int:
 			new_list.unassign_style_preset()
 		select_element(list_id)
 		is_element_just_created = true
-		undo_redo.create_action("Add List", UndoRedo.MERGE_DISABLE)
+		undo_redo.create_action("Added List", UndoRedo.MERGE_DISABLE)
 		undo_redo.add_do_method(add_object_list.bind(at_position, new_list.id))
 		if has_preset:
 			undo_redo.add_do_method(change_element_preset_by_undo_redo.bind(new_list.id, style_presets[selected_preset_style]))
@@ -341,7 +341,7 @@ func add_text_element(at_position: Vector2, id_from_file: int = -1, add_undo_red
 		new_element.enter_text_edit()
 		is_element_just_created = true
 		if add_undo_redo:
-			undo_redo.create_action("Add TextElement", UndoRedo.MERGE_DISABLE)
+			undo_redo.create_action("Added Text", UndoRedo.MERGE_DISABLE)
 			undo_redo.add_do_method(add_text_element.bind(at_position, new_element.id))
 			if has_preset:
 				undo_redo.add_do_method(change_element_preset_by_undo_redo.bind(new_element.id, style_presets[selected_preset_style]))
@@ -392,7 +392,7 @@ func add_connection(id_from_file: int = -1, arrow_1_enabled: bool = false, arrow
 		new_connection.update_positions()
 		new_connection.arrow_changed.connect(_on_connection_arrow_changed)
 		if id_from_file < 0:
-			undo_redo.create_action("Add Connection", UndoRedo.MERGE_DISABLE)
+			undo_redo.create_action("Added Connection", UndoRedo.MERGE_DISABLE)
 			undo_redo.add_undo_method(remove_connection_by_undo_add.bind(conn_id))
 			undo_redo.add_do_property(self, "connection_candidate_1", connection_candidate_1)
 			undo_redo.add_do_property(self, "connection_candidate_2", connection_candidate_2)
@@ -456,7 +456,7 @@ func remove_element(elem_id: int, add_undo_redo: bool = true) -> void:
 		lists.erase(elem_id)
 	elif text_elements.has(elem_id):
 		if add_undo_redo:
-			undo_redo.create_action("Deleted Text Element", UndoRedo.MERGE_DISABLE)
+			undo_redo.create_action("Deleted Text", UndoRedo.MERGE_DISABLE)
 			undo_redo.add_undo_method(rebuild_elements.bind(element_data))
 			undo_redo.add_undo_method(rebuild_connections.bind(get_element_connection_data(elem_id)))
 			undo_redo.add_do_method(remove_element_by_undo_add.bind(elem_id))
@@ -464,7 +464,7 @@ func remove_element(elem_id: int, add_undo_redo: bool = true) -> void:
 			undo_redo.commit_action(false)
 		text_elements.erase(elem_id)
 	canvas_changed()
-	deselect_any()
+	select_element(-1)
 	remove_connections_from_element(elem_id, false)
 	elements[elem_id].queue_free()
 	if elements.has(elem_id):
@@ -556,7 +556,7 @@ func remove_connections_from_element(elem_id: int, register_undo: bool = true) -
 		connections[connid].queue_free()
 		connections.erase(connid)
 	if register_undo:
-		undo_redo.create_action("Delete Connections", UndoRedo.MERGE_DISABLE)
+		undo_redo.create_action("Deleted Connections", UndoRedo.MERGE_DISABLE)
 		undo_redo.add_do_method(remove_connections_from_element.bind(elem_id, false))
 		undo_redo.add_undo_method(rebuild_connections.bind(connection_data))
 		undo_redo.commit_action(false)
@@ -578,15 +578,21 @@ func get_element_connection_data(elem_id: int) -> Dictionary:
 	return connection_data
 
 
-func select_element(elem_id: int) -> void:
+# Pass -1 to deselect elements, combined function to register UndoRedo on deselect
+func select_element(elem_id: int, register_undo: bool = true) -> void:
 	if selected_control and selected_control is CanvasElement and elem_id == selected_control.id:
 		return			# Already selected
+	var old_selection_elem_id: int = selected_control.id if selected_control else -1
+	printt(old_selection_elem_id, elem_id)
 	deselect_any()		# Deselect previous element
 	var gui_focus_owner: Control = get_window().gui_get_focus_owner()
 	if gui_focus_owner and gui_focus_owner is not TextEdit:	# Release focus, to not block input if editing Text / OptionButton
 		gui_focus_owner.release_focus()
 	if !elements.has(elem_id):
-		push_error("elements Dictionary doesn't have ID %d" % [elem_id])
+		if elem_id == -1 and old_selection_elem_id != -1 and register_undo:
+			register_select_element_undo(old_selection_elem_id, elem_id)
+		if elem_id != -1:
+			push_error("elements Dictionary doesn't have ID %d" % [elem_id])
 		return
 	selected_control = elements[elem_id]
 	# Selected CanvasElement needs to receive mouse inputs first (last in tree)
@@ -597,6 +603,16 @@ func select_element(elem_id: int) -> void:
 	selection_viewer.position = selected_control.position
 	change_preset_to_active_control(selected_control)
 	has_selected_control.emit()
+	if register_undo:
+		register_select_element_undo(old_selection_elem_id, elem_id)
+
+
+func register_select_element_undo(old_elem_id: int, new_elem_id: int) -> void:
+	var action_name: String = ("Deselected|%d" % [old_elem_id]) if new_elem_id == -1 else "Selected|%d" % [new_elem_id]
+	undo_redo.create_action(action_name, UndoRedo.MERGE_DISABLE)
+	undo_redo.add_do_method(select_element.bind(new_elem_id, false))
+	undo_redo.add_undo_method(select_element.bind(old_elem_id, false))
+	undo_redo.commit_action(false)
 
 
 func deselect_any() -> void:
@@ -643,7 +659,7 @@ func change_selected_control_preset(preset: PresetStyle) -> void:
 	change_selected_preset_style_by_id(preset.id)
 	if !selected_control or (selected_control is not CanvasElement):
 		return
-	undo_redo.create_action("Change Style|%d" % [selected_control.id], UndoRedo.MERGE_ENDS)
+	undo_redo.create_action("Changed Style|%d" % [selected_control.id], UndoRedo.MERGE_ENDS)
 	undo_redo.add_do_method(change_element_preset_by_undo_redo.bind(selected_control.id, preset))
 	undo_redo.add_do_method(update_connection_color.bind(selected_control.id, preset.background_color))
 	if selected_control.has_style_preset:
@@ -669,7 +685,7 @@ func add_undo_for_individual_preset(setting: Enums.StyleSetting, preset: PresetS
 
 
 func add_undo_for_individual_preset_changed_font(preset: PresetStyle, which_font: Enums.FontEditMode, old_slots: Array[Enums.PresetStyleFontSlot], new_slot: Enums.PresetStyleFontSlot) -> void:
-	undo_redo.create_action("Change font used|%d" % [preset.element_id], UndoRedo.MERGE_ENDS)
+	undo_redo.create_action("Changed Font|%d" % [preset.element_id], UndoRedo.MERGE_ENDS)
 	undo_redo.add_do_method(request_individual_style_font_change.bind(preset.element_id, which_font, new_slot))
 	if which_font == Enums.FontEditMode.TEXT or which_font == Enums.FontEditMode.ALL:
 		undo_redo.add_undo_method(request_individual_style_font_change.bind(preset.element_id, Enums.FontEditMode.TEXT, old_slots[0]))
@@ -732,7 +748,7 @@ func unassign_selected_control_preset() -> void:
 	canvas_changed()
 	selected_control.unassign_style_preset()
 	update_connection_color(selected_control.id, selected_control.get_bg_color())
-	undo_redo.create_action("Unassign Style", UndoRedo.MERGE_DISABLE)
+	undo_redo.create_action("Unassigned Style", UndoRedo.MERGE_DISABLE)
 	undo_redo.add_do_method(unassign_element_preset_by_undo_redo.bind(selected_control.id))
 	undo_redo.add_do_method(update_connection_color.bind(selected_control.id, selected_control.get_bg_color()))
 	undo_redo.add_undo_method(change_element_preset_by_undo_redo.bind(selected_control.id, old_preset))
@@ -1094,7 +1110,7 @@ func change_control_position(control: Control, old_position: Vector2, new_positi
 	if control is CanvasElement:
 		update_connections(control.id)
 	canvas_changed()
-	undo_redo.create_action("Move CanvasElement|%d" % [control.id], UndoRedo.MERGE_ENDS)
+	undo_redo.create_action("Moved|%d" % [control.id], UndoRedo.MERGE_ENDS)
 	undo_redo.add_do_method(change_control_position_by_id.bind(control.id, new_position))
 	undo_redo.add_undo_method(change_control_position_by_id.bind(control.id, old_position))
 	undo_redo.commit_action(false)
@@ -1124,7 +1140,7 @@ func change_control_size(control: Control, new_size: Vector2, register_undo: boo
 	selection_viewer.size = new_size
 	canvas_changed()
 	if register_undo:
-		undo_redo.create_action("Resize CanvasElement|%d" % [control.id], UndoRedo.MERGE_ENDS)
+		undo_redo.create_action("Resized|%d" % [control.id], UndoRedo.MERGE_ENDS)
 		undo_redo.add_do_method(change_control_size_by_id.bind(control.id, new_size))
 		undo_redo.add_undo_method(change_control_size_by_id.bind(control.id, old_size))
 		undo_redo.commit_action(false)
@@ -1239,7 +1255,7 @@ func _on_background_gui_input(event: InputEvent) -> void:
 		if is_element_just_created:	# Don't deselect if this event is the one that created an element
 			is_element_just_created = false
 		else:
-			deselect_any()
+			select_element(-1)
 		# Release focus, to not block input if editing Text / OptionButton
 		var gui_focus_owner: Control = get_window().gui_get_focus_owner()
 		if gui_focus_owner and gui_focus_owner is not TextEdit:
@@ -1507,7 +1523,7 @@ func _on_element_changed_priority(old_priority: Enums.Priority, elem_id: int) ->
 		return
 	canvas_changed()
 	var new_priority: Enums.Priority = elements[elem_id].priority_id
-	undo_redo.create_action("Text Element Priority", UndoRedo.MERGE_DISABLE)
+	undo_redo.create_action("Changed Priority", UndoRedo.MERGE_DISABLE)
 	undo_redo.add_do_method(set_text_element_priority_by_id.bind(elem_id, new_priority))
 	undo_redo.add_undo_method(set_text_element_priority_by_id.bind(elem_id, old_priority))
 	undo_redo.commit_action(true)
@@ -1522,7 +1538,7 @@ func _on_list_entry_changed_priority(entry: ListTextEntry, new_priority: Enums.P
 		push_error("Entry list_id invalid, list not in elements Dictionary")
 		return
 	if add_undo_redo:
-		undo_redo.create_action("List Entry Priority", UndoRedo.MERGE_DISABLE)
+		undo_redo.create_action("Changed Entry Priority", UndoRedo.MERGE_DISABLE)
 		undo_redo.add_do_method(change_list_entry_priority_by_id.bind(entry.list_id, entry.id, new_priority))
 		undo_redo.add_undo_method(change_list_entry_priority_by_id.bind(entry.list_id, entry.id, old_priority))
 		undo_redo.commit_action(true)
@@ -1559,7 +1575,7 @@ func _on_list_order_changed(list_id: int, old_order: Array[int], new_order: Arra
 		push_error("List ID %d not found in elements Dictionary!" % [list_id])
 		return
 	canvas_changed()
-	undo_redo.create_action("Reorder List|%d" % [list_id], UndoRedo.MERGE_ENDS if merge_ends else UndoRedo.MERGE_DISABLE)
+	undo_redo.create_action("Reordered List|%d" % [list_id], UndoRedo.MERGE_ENDS if merge_ends else UndoRedo.MERGE_DISABLE)
 	undo_redo.add_do_method(change_list_order_by_id.bind(list_id, new_order))
 	undo_redo.add_undo_method(change_list_order_by_id.bind(list_id, old_order))
 	undo_redo.commit_action(false)
@@ -1574,7 +1590,7 @@ func _on_list_dropped_entry_from_other_list(old_list_id: int, new_list_id: int, 
 		return
 	var old_entry_id: int = old_entry[old_entry.keys()[0]]["id"]
 	var new_entry_id: int = new_entry[new_entry.keys()[0]]["id"]
-	undo_redo.create_action("Drag between lists", UndoRedo.MERGE_DISABLE)
+	undo_redo.create_action("Dragged Between Lists", UndoRedo.MERGE_DISABLE)
 	undo_redo.add_do_method(rebuild_list_entries_by_undo.bind(new_list_id, new_entry))
 	undo_redo.add_do_method(remove_list_entry_by_id.bind(old_list_id, old_entry_id))
 	undo_redo.add_undo_method(rebuild_list_entries_by_undo.bind(old_list_id, old_entry))
@@ -1593,7 +1609,7 @@ func _on_list_dropped_element_from_canvas(list_id: int, new_entry_dict: Dictiona
 		return
 	if undo_redo.get_current_action_name() == ("Move CanvasElement|%d" % [elem_id]):
 		undo_redo.undo()
-	undo_redo.create_action("Dragged into list|%d" % [elem_id], UndoRedo.MERGE_ALL)
+	undo_redo.create_action("Dragged Into List|%d" % [elem_id], UndoRedo.MERGE_ALL)
 	undo_redo.add_do_method(rebuild_list_entries_by_undo.bind(list_id, new_entry_dict))
 	undo_redo.add_do_method(remove_connections_from_element.bind(elem_id, false))
 	undo_redo.add_do_method(remove_element_by_undo_add.bind(elem_id))
@@ -1608,7 +1624,7 @@ func _on_list_dropped_element_from_canvas(list_id: int, new_entry_dict: Dictiona
 
 func _on_connection_arrow_changed(conn_id: int, arrow_id: int, toggled_on: bool) -> void:
 	canvas_changed()
-	undo_redo.create_action("Toggle arrow|%d%d" % [conn_id, arrow_id], UndoRedo.MERGE_ENDS)
+	undo_redo.create_action("Toggled Arrow|%d%d" % [conn_id, arrow_id], UndoRedo.MERGE_ENDS)
 	undo_redo.add_do_method(toggle_connection_arrow.bind(conn_id, arrow_id, toggled_on))
 	undo_redo.add_undo_method(toggle_connection_arrow.bind(conn_id, arrow_id, !toggled_on))
 	undo_redo.commit_action(false)

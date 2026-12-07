@@ -1221,7 +1221,7 @@ func _on_style_settings_preset_name_changed(idx: int, old_name: String, new_name
 	if !canvases.has(cc):
 		return
 	canvases[cc].canvas_changed()
-	canvases[cc].undo_redo.create_action("Rename Style Preset|%d" % [idx], UndoRedo.MERGE_ALL)
+	canvases[cc].undo_redo.create_action("Renamed Style Preset|%d" % [idx], UndoRedo.MERGE_ALL)
 	canvases[cc].undo_redo.add_do_method(style_settings.rename_preset.bind(idx, new_name, false))
 	canvases[cc].undo_redo.add_undo_method(style_settings.rename_preset.bind(idx, old_name, false))
 	canvases[cc].undo_redo.commit_action(false)
@@ -1290,7 +1290,7 @@ func _on_style_settings_preset_font_selected(preset_selector_id: int, which_font
 	if !canvases.has(cc):
 		return
 	canvases[cc].canvas_changed()
-	canvases[cc].undo_redo.create_action("Change font used|%d" % [preset_selector_id], UndoRedo.MERGE_ENDS)
+	canvases[cc].undo_redo.create_action("Changed font used|%d" % [preset_selector_id], UndoRedo.MERGE_ENDS)
 	canvases[cc].undo_redo.add_do_method(style_settings.change_font_used_by_preset_id.bind(preset_selector_id, which_font, new_slot))
 	if which_font == Enums.FontEditMode.TEXT or which_font == Enums.FontEditMode.ALL:
 		canvases[cc].undo_redo.add_undo_method(style_settings.change_font_used_by_preset_id.bind(preset_selector_id, Enums.FontEditMode.TEXT, old_slots[0]))

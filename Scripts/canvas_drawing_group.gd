@@ -368,7 +368,7 @@ func add_clipboard_image(image: Image, pos: Vector2, scl: Vector2) -> void:
 	clipboard_images.append(ci)
 	set_clipboard_images_changed()
 	if !is_at_startup:
-		undo_redo.create_action("Add Clipboard Image", UndoRedo.MERGE_DISABLE)
+		undo_redo.create_action("Added Clipboard Image", UndoRedo.MERGE_DISABLE)
 		undo_redo.add_do_method(ci.toggle_visible_and_save.bind(true))
 		undo_redo.add_undo_method(ci.toggle_visible_and_save.bind(false))
 		undo_redo.commit_action(false)
@@ -562,7 +562,7 @@ func _input(event: InputEvent) -> void:
 			ci.position.y = clampf(ci.position.y, 0.0, CANVAS_SIZE.y - ci.size.y * ci.scale.x)
 			ci.cached_position = ci.position
 			set_clipboard_images_changed()
-			undo_redo.create_action("Move Clipboard Image|%s" % [ci.name], UndoRedo.MERGE_ENDS)
+			undo_redo.create_action("Moved Clipboard Image|%s" % [ci.name], UndoRedo.MERGE_ENDS)
 			undo_redo.add_undo_property(ci, "position", old_position)
 			undo_redo.add_do_property(ci, "position", ci.position)	# New position
 			undo_redo.commit_action(false)
@@ -573,7 +573,7 @@ func _on_clipboard_image_resized(old_scale: Vector2, ci: ClipboardImage) -> void
 	ci.position.x = clampf(ci.position.x, 0.0, CANVAS_SIZE.x - ci.size.x * ci.scale.x)
 	ci.position.y = clampf(ci.position.y, 0.0, CANVAS_SIZE.y - ci.size.y * ci.scale.x)
 	set_clipboard_images_changed()
-	undo_redo.create_action("Scale Clipboard Image|%s" % [ci.name], UndoRedo.MERGE_ENDS)
+	undo_redo.create_action("Scaled Clipboard Image|%s" % [ci.name], UndoRedo.MERGE_ENDS)
 	undo_redo.add_undo_method(ci.set_new_scale_no_signal.bind(old_scale))
 	undo_redo.add_undo_property(ci, "position", old_position)
 	undo_redo.add_do_property(ci, "position", ci.position)
@@ -583,7 +583,7 @@ func _on_clipboard_image_resized(old_scale: Vector2, ci: ClipboardImage) -> void
 
 func _on_clipboard_image_hide_pressed(ci: ClipboardImage) -> void:
 	set_clipboard_images_changed()
-	undo_redo.create_action("Erase Clipboard Image", UndoRedo.MERGE_DISABLE)
+	undo_redo.create_action("Erased Clipboard Image", UndoRedo.MERGE_DISABLE)
 	undo_redo.add_do_method(ci.toggle_visible_and_save.bind(false))
 	undo_redo.add_undo_method(ci.toggle_visible_and_save.bind(true))
 	undo_redo.commit_action(false)
@@ -592,7 +592,7 @@ func _on_clipboard_image_hide_pressed(ci: ClipboardImage) -> void:
 func _on_clipboard_image_order_button_pressed(ci: ClipboardImage) -> void:
 	set_clipboard_images_changed()
 	var toggled_on: bool = ci.get_in_front_of_drawings()
-	undo_redo.create_action("Change Clipboard Image order", UndoRedo.MERGE_ENDS)
+	undo_redo.create_action("Changed Clipboard Image order", UndoRedo.MERGE_ENDS)
 	undo_redo.add_do_method(ci.toggle_in_front_of_drawings.bind(toggled_on))
 	undo_redo.add_undo_method(ci.toggle_in_front_of_drawings.bind(!toggled_on))
 	undo_redo.commit_action(false)
