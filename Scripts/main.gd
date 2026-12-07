@@ -513,12 +513,13 @@ func save_file(path: String) -> void:
 	
 	var success: bool = file.store_string(JSON.stringify(save_data, "\t"))
 	if success:
-		status_bar.update_status_file("File saved to path: %s" % path, GlobalColors.ui_green)
 		get_tree().root.title = ("GPlanner %s: %s" % [app_version, path])
 		# If drawing in the time between saving the images and saving the file
 		if !drawing_manager.canvas_drawing_group_has_changes(cc):
 			canvases[cc].reset_save_state(true)
 		canvases[cc].undo_redo.clear_history()
+		status_bar.add_status_message("Undo history cleared")
+		status_bar.update_status_file("File saved to path: %s" % path, GlobalColors.ui_green)
 		set_tab_name_and_title_from_canvas(cc)
 		print("Saved %s" % path)
 	else:
@@ -1323,7 +1324,7 @@ func _on_canvas_has_deselected_control() -> void:
 
 
 func _on_canvas_status_message_requested(message: String, color: Color) -> void:
-	status_bar.update_status_file(message, color)
+	status_bar.add_status_message(message, color)
 
 
 func _on_resized() -> void:

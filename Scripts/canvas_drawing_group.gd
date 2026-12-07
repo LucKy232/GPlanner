@@ -366,9 +366,7 @@ func add_clipboard_image(image: Image, pos: Vector2, scl: Vector2) -> void:
 	ci.position = -pos / scl.x + get_viewport_rect().size * 0.5 / scl.x - image.get_size() * 0.5
 	ci.cached_position = ci.position
 	clipboard_images.append(ci)
-	if !clipboard_image_changes and !is_at_startup:
-		clipboard_image_changes = true
-		clipboard_images_changed.emit()
+	set_clipboard_images_changed()
 	if !is_at_startup:
 		undo_redo.create_action("Add Clipboard Image", UndoRedo.MERGE_DISABLE)
 		undo_redo.add_do_method(ci.toggle_visible_and_save.bind(true))
@@ -389,6 +387,9 @@ func connect_clipboard_image_signals(ci: ClipboardImage) -> void:
 	ci.mouse_pressed.connect(_on_clipboard_image_mouse_pressed.bind(ci))
 	ci.resized.connect(_on_clipboard_image_resized.bind(ci))
 	ci.hide_button.pressed.connect(_on_clipboard_image_hide_pressed.bind(ci))
+	ci.order_button.pressed.connect(_on_clipboard_image_order_button_pressed.bind(ci))
+	ci.request_unload.connect(_on_clipboard_image_requested_unload.bind(ci))
+	ci.request_reload_from_data.connect(_on_clipboard_image_request_reload_from_data.bind(ci))
 
 
 ## Repositions the current_stroke TempDrawingAction to the current viewport
@@ -507,6 +508,17 @@ func reload_all_clipboard_images_from_data() -> bool:
 	return true
 
 
+func _on_clipboard_image_requested_unload(ci: ClipboardImage) -> void:
+	ci.unload()
+
+
+func _on_clipboard_image_request_reload_from_data(ci: ClipboardImage) -> void:
+	if ci.serialized_data != "" and !ci.is_loaded and !clipboard_images_being_loaded.has(ci):
+		var task_id = WorkerThreadPool.add_task(ci.load_image_from_data, false)
+		clipboard_image_load_tasks[task_id] = ci
+		clipboard_images_being_loaded[ci] = true
+
+
 # RELOAD FROM DATA THREADED
 func reload_all_drawing_regions_from_data() -> bool:
 	is_loading = true
@@ -520,6 +532,12 @@ func reload_all_drawing_regions_from_data() -> bool:
 	return true
 
 
+func set_clipboard_images_changed() -> void:
+	if !clipboard_image_changes and !is_at_startup:
+		clipboard_image_changes = true
+		clipboard_images_changed.emit()
+
+
 # ----------- INPUTS ------------
 func toggle_clipboard_image_input(toggled_on: bool) -> void:
 	for ci in clipboard_images:
@@ -531,6 +549,7 @@ func _on_clipboard_image_mouse_pressed(img: ClipboardImage) -> void:
 	moving_images[img] = true
 
 
+# NOTE UndoRedo doesn't access ClipboardImages by ID, but right now they don't get freed until the file is saved and the undo history is cleared
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_mask == 0:
 		moving_images.clear()
@@ -542,9 +561,7 @@ func _input(event: InputEvent) -> void:
 			ci.position.x = clampf(ci.position.x, 0.0, CANVAS_SIZE.x - ci.size.x * ci.scale.x)
 			ci.position.y = clampf(ci.position.y, 0.0, CANVAS_SIZE.y - ci.size.y * ci.scale.x)
 			ci.cached_position = ci.position
-			if !clipboard_image_changes and !is_at_startup:
-				clipboard_image_changes = true
-				clipboard_images_changed.emit()
+			set_clipboard_images_changed()
 			undo_redo.create_action("Move Clipboard Image|%s" % [ci.name], UndoRedo.MERGE_ENDS)
 			undo_redo.add_undo_property(ci, "position", old_position)
 			undo_redo.add_do_property(ci, "position", ci.position)	# New position
@@ -555,10 +572,7 @@ func _on_clipboard_image_resized(old_scale: Vector2, ci: ClipboardImage) -> void
 	var old_position: Vector2 = ci.position
 	ci.position.x = clampf(ci.position.x, 0.0, CANVAS_SIZE.x - ci.size.x * ci.scale.x)
 	ci.position.y = clampf(ci.position.y, 0.0, CANVAS_SIZE.y - ci.size.y * ci.scale.x)
-	if !clipboard_image_changes and !is_at_startup:
-		clipboard_image_changes = true
-		clipboard_images_changed.emit()
-	#if !is_at_startup:
+	set_clipboard_images_changed()
 	undo_redo.create_action("Scale Clipboard Image|%s" % [ci.name], UndoRedo.MERGE_ENDS)
 	undo_redo.add_undo_method(ci.set_new_scale_no_signal.bind(old_scale))
 	undo_redo.add_undo_property(ci, "position", old_position)
@@ -568,10 +582,17 @@ func _on_clipboard_image_resized(old_scale: Vector2, ci: ClipboardImage) -> void
 
 
 func _on_clipboard_image_hide_pressed(ci: ClipboardImage) -> void:
-	if !clipboard_image_changes and !is_at_startup:
-		clipboard_image_changes = true
-		clipboard_images_changed.emit()
+	set_clipboard_images_changed()
 	undo_redo.create_action("Erase Clipboard Image", UndoRedo.MERGE_DISABLE)
 	undo_redo.add_do_method(ci.toggle_visible_and_save.bind(false))
 	undo_redo.add_undo_method(ci.toggle_visible_and_save.bind(true))
+	undo_redo.commit_action(false)
+
+
+func _on_clipboard_image_order_button_pressed(ci: ClipboardImage) -> void:
+	set_clipboard_images_changed()
+	var toggled_on: bool = ci.get_in_front_of_drawings()
+	undo_redo.create_action("Change Clipboard Image order", UndoRedo.MERGE_ENDS)
+	undo_redo.add_do_method(ci.toggle_in_front_of_drawings.bind(toggled_on))
+	undo_redo.add_undo_method(ci.toggle_in_front_of_drawings.bind(!toggled_on))
 	undo_redo.commit_action(false)

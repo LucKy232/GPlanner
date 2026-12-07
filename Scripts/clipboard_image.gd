@@ -14,6 +14,7 @@ class_name ClipboardImage extends Control
 @onready var margin_container: MarginContainer = $MarginContainer
 @onready var area_2d_move: Area2D = $Area2DMove
 @onready var area_2d_resize: Area2D = $Area2DResize
+@onready var visible_on_screen_notifier_2d: VisibleOnScreenNotifier2D = %VisibleOnScreenNotifier2D
 var serialized_data: String = ""	## Set on file load from .json
 var cached_position: Vector2 = Vector2.ZERO 	## To be read by a different thread, used on save
 var cached_scale: float = 1.0					## To be read by a different thread, used on save
@@ -26,6 +27,13 @@ var is_loaded: bool = false
 var input_enabled: bool = true
 
 signal mouse_pressed
+signal request_unload
+signal request_reload_from_data
+
+
+func _ready() -> void:
+	#connect_on_screen_visible_notifier()
+	pass
 
 
 func update_from_image(img: Image) -> void:
@@ -39,6 +47,8 @@ func update_from_image(img: Image) -> void:
 	resize_shape.shape = resize_shape.shape.duplicate()
 	resize_shape.shape.size = RESIZE_RECT
 	resize_shape.position = Vector2(image_size) - RESIZE_RECT * 0.5
+	visible_on_screen_notifier_2d.rect = main_shape.shape.get_rect()
+	visible_on_screen_notifier_2d.rect.position += visible_on_screen_notifier_2d.rect.size * 0.5
 	is_loaded = true
 
 
@@ -68,11 +78,15 @@ func load_image_from_data() -> void:
 
 
 func redraw_texture_from_image() -> void:
+	if !image or image.is_empty():
+		return
 	texture_rect.texture = ImageTexture.create_from_image(image)
 	texture_rect.size = image_size
 	main_shape.shape = main_shape.shape.duplicate()
 	resize_shape.shape = resize_shape.shape.duplicate()
 	resize_shape.shape.size = RESIZE_RECT
+	visible_on_screen_notifier_2d.rect = main_shape.shape.get_rect()
+	visible_on_screen_notifier_2d.rect.position += visible_on_screen_notifier_2d.rect.size * 0.5
 	is_loaded = true
 	free_image()
 
@@ -84,20 +98,17 @@ func save_image(path: String) -> void:
 
 # Remove the image from RAM
 func free_image() -> void:
-	#print("free_image")
 	image = Image.new()
 
 
 # Remove the image from VRAM
 func free_texture() -> void:
-	#print("free_texture")
 	texture_rect.texture = ImageTexture.new()
 	is_loaded = false
 
 
 # Only call if image is prepared
 func get_serialized_data_from_texture() -> String:
-	#print("get_serialized_data_from_texture")
 	image = texture_rect.texture.get_image()
 	var imgdata: PackedByteArray = image.save_png_to_buffer()
 	serialized_data = Marshalls.raw_to_base64(imgdata)
@@ -171,6 +182,15 @@ func toggle_in_front_of_drawings(toggled_on: bool, update_button: bool = false) 
 		order_button.set_pressed_no_signal(toggled_on)
 
 
+func get_in_front_of_drawings() -> bool:
+	return order_button.button_pressed
+
+
+func connect_on_screen_visible_notifier() -> void:
+	visible_on_screen_notifier_2d.screen_entered.connect(_on_visible_on_screen_notifier_2d_screen_entered)
+	visible_on_screen_notifier_2d.screen_exited.connect(_on_visible_on_screen_notifier_2d_screen_exited)
+
+
 func _on_hide_button_pressed() -> void:
 	toggle_visible_and_save(false)
 
@@ -230,3 +250,11 @@ func _input(event: InputEvent) -> void:
 		is_resizing = false
 	elif event is InputEventMouseMotion and is_resizing:
 		set_new_scale(texture_rect.scale * (texture_rect.size / (texture_rect.size - event.relative)))
+
+
+func _on_visible_on_screen_notifier_2d_screen_entered() -> void:
+	request_reload_from_data.emit()
+
+
+func _on_visible_on_screen_notifier_2d_screen_exited() -> void:
+	request_unload.emit()

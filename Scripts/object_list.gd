@@ -465,12 +465,17 @@ func remove_text_entry(entry: ListTextEntry, delete_from_memory: bool) -> void:
 	entries.erase(entry.id)
 	if entries_order.has(entry.id):
 		entries_order.erase(entry.id)
-	if last_edited_entry_id == entry.id:
-		last_edited_entry_id = -1
-	if last_edited_order_id == entry.order_id:
-		last_edited_order_id = -1
+	# Select next entry that is in this spot
+	if entries.size() > 0 and entry.order_id < entries.size() - 1:
+		last_edited_order_id = entry.order_id		# Keep same order position (should do nothing)
 	elif last_edited_order_id > entries.size() - 1:
-		last_edited_order_id = entries.size() - 1
+		last_edited_order_id = entries.size() - 1	# Select last
+	else:
+		last_edited_order_id = -1
+	if last_edited_order_id >= 0 and entries_order.size() > last_edited_order_id:
+		last_edited_entry_id = entries_order[last_edited_order_id]
+	else:
+		last_edited_entry_id = -1
 	if delete_from_memory:
 		entry.queue_free()
 	reset_entry_order_ids()

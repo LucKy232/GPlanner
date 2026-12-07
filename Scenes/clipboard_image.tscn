@@ -88,6 +88,9 @@ unique_name_in_owner = true
 z_index = 1
 shape = SubResource("RectangleShape2D_0ec2q")
 
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=787144789]
+unique_name_in_owner = true
+
 [connection signal="pressed" from="MarginContainer/HBoxContainer/HideButton" to="." method="_on_hide_button_pressed"]
 [connection signal="toggled" from="MarginContainer/HBoxContainer/OrderButton" to="." method="_on_order_button_toggled"]
 [connection signal="input_event" from="Area2DMove" to="." method="_on_area_2d_move_input_event"]
