@@ -122,7 +122,6 @@ func rebuild_from_json(dict: Dictionary) -> void:
 	eraser_pencil_settings.size = int(eraserpensett["size"])
 	
 	var brushsett: Dictionary = dict["BrushSettings"]
-	print("REBUILD SETTINGS ", float(brushsett["size"]))
 	brush_settings.size = float(brushsett["size"])
 	brush_settings.color = Color(brushsett["color.r"], brushsett["color.g"], brushsett["color.b"], brushsett["color.a"])
 	if brushsett.has("pressure"):

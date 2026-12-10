@@ -65,6 +65,8 @@ var first_input_repeat: bool = true
 var using_cursor_image: bool = false
 var is_at_startup: bool = true
 var last_window_mode: Window.Mode = Window.Mode.MODE_WINDOWED		## When going to borderless fullscreen, remember the last Window.Mode
+var saved_window_mode: Window.Mode = Window.Mode.MODE_WINDOWED
+var saved_borderless_mode: bool = false
 
 
 func _ready() -> void:
@@ -469,19 +471,19 @@ func save_images() -> void:
 
 # is_saving_images & the DrawingManager Curtain block most of the user input that interfere with image screenshotting
 func prepare_to_save_images_lock_UI() -> void:
+	saved_window_mode = get_window().mode
+	saved_borderless_mode = get_window().borderless
 	is_saving_images = true
 	file_tab_bar.visible = false
 	get_window().unresizable = true
-	# Maybe not necessary, the drawing tool can't input on canvas with the curtain up
-	# and doesn't interfere with the image saving afterwards
-	#tool_box.select(Enums.Tool.SELECT)
-	#_on_tool_box_item_selected(Enums.Tool.SELECT)
 
 
 func finish_saving_images_unlock_UI() -> void:
 	is_saving_images = false
 	file_tab_bar.visible = true
 	get_window().unresizable = false
+	get_window().mode = saved_window_mode
+	get_window().borderless = saved_borderless_mode
 
 
 func save_file(path: String) -> void:

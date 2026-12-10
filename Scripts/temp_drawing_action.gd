@@ -55,7 +55,6 @@ func draw_brush_line(p1: Vector2, p2: Vector2, c: Color, brush_size: float, pres
 func draw_pencil(p1: Vector2, p2: Vector2, c: Color, pencil_size: int) -> void:
 	pencil_size = clamp(pencil_size, 0, pixel_brushes.size() - 1)
 	if width != int(size.x) or height != int(size.y):
-		print("NEW")
 		init_image(int(size.x), int(size.y))
 	for pixel in Geometry2D.bresenham_line(p1 * capped_zoom, p2 * capped_zoom):
 		for off in pixel_brushes[pencil_size]:

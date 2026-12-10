@@ -154,7 +154,6 @@ func has_changes() -> bool:
 
 
 func draw_stroke(p1: Vector2, p2: Vector2, settings: DrawingSettings, pressure: float) -> void:
-	print(settings.brush_settings.size)
 	var to_set_material: bool = true if current_stroke.type != settings.selected_tool else false
 	if settings.selected_tool == Enums.DrawingTool.BRUSH:
 		if to_set_material:

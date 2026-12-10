@@ -399,7 +399,7 @@ func add_connection(id_from_file: int = -1, arrow_1_enabled: bool = false, arrow
 			undo_redo.add_do_method(add_connection.bind(conn_id))
 			undo_redo.commit_action(false)
 	else:
-		print("Connection aready exists between %d and %d" % [connection_candidate_1, connection_candidate_2])
+		push_error("Connection aready exists between %d and %d" % [connection_candidate_1, connection_candidate_2])
 	connection_candidate_1 = -1
 	connection_candidate_2 = -1
 	connection_indicator.visible = false
