@@ -1,6 +1,9 @@
 class_name TextElement extends CanvasElement
 
 @export var line_wrap_limit: float = 4.0
+@export var maximum_text_edit_size_horizontal: float = 1000.0
+@export var text_edit_auto_size_horizontal: float = 400.0
+@export var text_edit_extra_size_horizontal: float = 400.0
 @export var completed_stylebox: StyleBoxFlat
 @export var text_edit_theme: Theme
 @export var text_edit_completed_theme: Theme
@@ -29,10 +32,13 @@ var has_style_preset: bool = false
 var priority_enabled: bool = false
 var priority_tool_enabled: bool = true
 var manual_resize: bool = false
+var emit_text_changed: bool = false
 var total_horizontal_margin: float
 var total_vertical_margin: float
 var cached_old_position: Vector2 = Vector2.ZERO		## On dragging into list, initial position disappears, saved here on drag start
 var old_text: String = ""
+var old_size: Vector2 = Vector2.ZERO
+var old_text_edit_size: Vector2 = Vector2.ZERO
 
 signal became_selected
 signal changed_priority
@@ -54,6 +60,15 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 		return null
 
 
+# Use the data from last frame (old text and old size) compared to new data to register UndoRedo
+func _process(_delta: float) -> void:
+	if emit_text_changed:
+		emit_text_changed = false
+		text_changed.emit(id, old_text, get_text(), old_size, get_size())
+		old_text = get_text()
+		old_size = get_size()
+
+
 func start_dragging() -> void:
 	drag_and_resize_input.is_being_dragged = true
 	drag_and_resize_input.is_being_resized = false
@@ -72,6 +87,7 @@ func end_input() -> void:
 
 func toggle_completed() -> void:
 	completed = !completed
+	set_size_fixed()	# Theme change also triggers resize
 	if completed:
 		background.add_theme_stylebox_override("panel", completed_stylebox)
 		priority_panel.visible = false
@@ -117,13 +133,13 @@ func set_text(text: String) -> void:
 
 
 func change_size(new_size: Vector2) -> void:
-	manual_resize = true
+	old_size = size
+	set_size_fixed()
 	var smaller: bool = true if new_size.x < size.x else false
 	var wraps: float = float(text_edit.get_visible_line_count()) / float(text_edit.get_line_count())
 	if (smaller and wraps < line_wrap_limit) or !smaller:
 		size = new_size
-		text_edit.custom_maximum_size.x = clampf(new_size.x - total_horizontal_margin, text_edit.custom_minimum_size.x, 1000.0)
-	resize_timer.start()
+		text_edit.custom_maximum_size.x = clampf(new_size.x - total_horizontal_margin, text_edit.custom_minimum_size.x, maximum_text_edit_size_horizontal)
 
 
 func set_size_fixed() -> void:
@@ -177,6 +193,7 @@ func change_style_preset(preset: PresetStyle) -> void:
 	style_preset = preset
 	preset_text_edit_theme = preset.text_edit_theme
 	preset_background_stylebox = preset.background_panel_style_box
+	set_size_fixed()	# Theme change also triggers resize
 	if !completed:
 		text_edit.theme = preset.text_edit_theme
 		background.add_theme_stylebox_override("panel", preset.background_panel_style_box)
@@ -194,6 +211,7 @@ func copy_style_preset(preset: PresetStyle) -> void:
 func unassign_style_preset() -> void:
 	has_style_preset = false
 	style_preset = null
+	set_size_fixed()	# Theme change also triggers resize
 	if completed:
 		background.add_theme_stylebox_override("panel", completed_stylebox)
 		text_edit.theme = text_edit_completed_theme
@@ -229,6 +247,11 @@ func emit_changed_priority(new_priority: Enums.Priority) -> void:
 	changed_priority.emit(old_priority)
 
 
+func _on_text_edit_gui_input(event: InputEvent) -> void:
+	if event.is_action_pressed("exit_text_edit", false, true):
+		exit_text_edit()
+
+
 func _on_priority_active_pressed() -> void:
 	emit_changed_priority(Enums.Priority.ACTIVE)
 
@@ -259,17 +282,15 @@ func _on_visibility_changed() -> void:
 
 
 func _on_text_edit_resized() -> void:
-	if text_edit:
+	if !is_node_ready() or !text_edit or manual_resize:
+		return
+	var font_size: float = float(individual_style.font_size if !has_style_preset else style_preset.font_size)
+	# extra size 0.0 at font size 12 or lower, 400.0 at font size 72 or higher
+	var extra: float = lerpf(0.0, text_edit_extra_size_horizontal, clampf((font_size - 12.0) / 60.0, 0.0, 1.0))
+	if text_edit.size.x < text_edit_auto_size_horizontal + extra:	# Resize towards right if not past size limit
+		change_size(size + Vector2(font_size * 2.0, 0.0))
+	else:	# Resize downwards
 		custom_minimum_size.y = text_edit.size.y + total_vertical_margin
-
-
-func _on_text_edit_lines_edited_from(_from_line: int, _to_line: int) -> void:
-	text_changed.emit(text_edit)
-
-
-func _on_text_edit_gui_input(event: InputEvent) -> void:
-	if event.is_action_pressed("exit_text_edit", false, true):
-		exit_text_edit()
 
 
 func _on_text_edit_focus_entered() -> void:
@@ -277,5 +298,4 @@ func _on_text_edit_focus_entered() -> void:
 
 
 func _on_text_edit_text_changed() -> void:
-	text_changed.emit(id, old_text, get_text())
-	old_text = get_text()
+	set_deferred("emit_text_changed", true)	# Used in _process next frame

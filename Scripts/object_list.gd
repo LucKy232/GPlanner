@@ -907,3 +907,7 @@ func _on_priority_low_pressed() -> void:
 
 func _on_priority_none_pressed() -> void:
 	signal_active_entry_priority(Enums.Priority.NONE)
+
+
+func _on_mouse_hover_mouse_exited() -> void:
+	_on_scroll_hover(false)

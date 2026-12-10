@@ -23,6 +23,7 @@ Panel/styles/panel = SubResource("StyleBoxFlat_kln4y")
 [node name="DrawingToolBar" type="HBoxContainer" unique_id=786594650]
 light_mask = 2
 visibility_layer = 2
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_right = -686.0
@@ -73,6 +74,7 @@ size_flags_vertical = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("2_p1xrh")
 min_value = 1.0
+max_value = 512.0
 value = 1.0
 rounded = true
 alignment = 3

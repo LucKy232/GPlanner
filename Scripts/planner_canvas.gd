@@ -578,12 +578,11 @@ func get_element_connection_data(elem_id: int) -> Dictionary:
 	return connection_data
 
 
-# Pass -1 to deselect elements, combined function to register UndoRedo on deselect
+# Pass -1 to deselect elements and register it to UndoRedo
 func select_element(elem_id: int, register_undo: bool = true) -> void:
 	if selected_control and selected_control is CanvasElement and elem_id == selected_control.id:
 		return			# Already selected
 	var old_selection_elem_id: int = selected_control.id if selected_control else -1
-	printt(old_selection_elem_id, elem_id)
 	deselect_any()		# Deselect previous element
 	var gui_focus_owner: Control = get_window().gui_get_focus_owner()
 	if gui_focus_owner and gui_focus_owner is not TextEdit:	# Release focus, to not block input if editing Text / OptionButton
@@ -1101,9 +1100,6 @@ func warp_mouse_to_other_side() -> void:
 		get_viewport().warp_mouse( Vector2(mouse_pos.x, MOUSE_WARP_MARGIN) )
 
 
-# TODO selection_viewer size changes because moving was done automatically without selecting object
-# Decide how to handle selection with UndoRedo (or select here with UndoRedo function calls?)
-# Or remove selection_viewer position if not handling selection with UndoRedo
 func change_control_position(control: Control, old_position: Vector2, new_position: Vector2) -> void:
 	control.position = new_position
 	selection_viewer.position = new_position
@@ -1126,16 +1122,13 @@ func change_control_position_by_id(elem_id: int, new_position: Vector2) -> void:
 	canvas_changed()
 
 
-# TODO selection_viewer size changes because resizing was done automatically without selecting object
-# Decide how to handle selection with UndoRedo (or select here with UndoRedo function calls?)
-# Or remove selection_viewer position if not handling selection with UndoRedo
 func change_control_size(control: Control, new_size: Vector2, register_undo: bool = true) -> void:
 	var old_size: Vector2 = control.size
 	if control is CanvasElement:
 		control.change_size(new_size)
 		update_connections(control.id)
 	else:
-		control.size = new_size
+		control.change_size(new_size)
 		return
 	selection_viewer.size = new_size
 	canvas_changed()
@@ -1461,12 +1454,14 @@ func _on_element_text_box_active(elem_id: int) -> void:
 		remove_connections_from_element(elem_id)
 
 
-func _on_text_element_text_changed(elem_id: int, old_text: String, new_text: String) -> void:
+func _on_text_element_text_changed(elem_id: int, old_text: String, new_text: String, old_size: Vector2, new_size: Vector2) -> void:
 	if !elements.has(elem_id):
 		return
 	canvas_changed()
 	undo_redo.create_action("Text changed|%d" % [elem_id], UndoRedo.MERGE_ENDS)
+	undo_redo.add_do_method(change_control_size_by_id.bind(elem_id, new_size))
 	undo_redo.add_do_method(set_text_element_text_by_id.bind(elem_id, new_text))
+	undo_redo.add_undo_method(change_control_size_by_id.bind(elem_id, old_size))
 	undo_redo.add_undo_method(set_text_element_text_by_id.bind(elem_id, old_text))
 	undo_redo.commit_action(false)
 

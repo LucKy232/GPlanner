@@ -7,6 +7,8 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6fhyk"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sr6j2"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_chei2"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8ijgy"]
@@ -24,6 +26,7 @@ CheckBox/icons/unchecked = ExtResource("2_6fhyk")
 CheckBox/icons/unchecked_disabled = null
 CheckBox/styles/focus = SubResource("StyleBoxEmpty_asfmc")
 CheckBox/styles/hover = SubResource("StyleBoxEmpty_6fhyk")
+CheckBox/styles/hover_pressed = SubResource("StyleBoxEmpty_sr6j2")
 CheckBox/styles/normal = SubResource("StyleBoxEmpty_chei2")
 CheckBox/styles/pressed = SubResource("StyleBoxEmpty_8ijgy")
 TooltipLabel/font_sizes/font_size = 16

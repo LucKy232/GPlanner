@@ -32,7 +32,7 @@ signal request_reload_from_data
 
 
 func _ready() -> void:
-	#connect_on_screen_visible_notifier()
+	#connect_visible_on_screen_notifier()
 	pass
 
 
@@ -186,7 +186,7 @@ func get_in_front_of_drawings() -> bool:
 	return order_button.button_pressed
 
 
-func connect_on_screen_visible_notifier() -> void:
+func connect_visible_on_screen_notifier() -> void:
 	visible_on_screen_notifier_2d.screen_entered.connect(_on_visible_on_screen_notifier_2d_screen_entered)
 	visible_on_screen_notifier_2d.screen_exited.connect(_on_visible_on_screen_notifier_2d_screen_exited)
 

@@ -122,8 +122,8 @@ func change_tool() -> void:
 			color_picker_button.visible = true
 			pressure_spin_box.visible = false
 			
-			pencil_size_spin_box.min_value = settings.pencil_settings.size_limits.x
-			pencil_size_spin_box.max_value = settings.pencil_settings.size_limits.y
+			#pencil_size_spin_box.min_value = settings.pencil_settings.size_limits.x
+			#pencil_size_spin_box.max_value = settings.pencil_settings.size_limits.y
 			pencil_size_spin_box.value = settings.pencil_settings.size
 			color_picker_button.color = settings.pencil_settings.color
 		Enums.DrawingTool.BRUSH:
@@ -132,8 +132,8 @@ func change_tool() -> void:
 			color_picker_button.visible = true
 			pressure_spin_box.visible = true
 			
-			brush_size_spin_box.min_value = settings.brush_settings.size_limits.x
-			brush_size_spin_box.max_value = settings.brush_settings.size_limits.y
+			#brush_size_spin_box.min_value = settings.brush_settings.size_limits.x
+			#brush_size_spin_box.max_value = settings.brush_settings.size_limits.y
 			brush_size_spin_box.value = settings.brush_settings.size
 			color_picker_button.color = settings.brush_settings.color
 			pressure_spin_box.value = settings.brush_settings.pressure * 100.0
@@ -143,8 +143,8 @@ func change_tool() -> void:
 			color_picker_button.visible = false
 			pressure_spin_box.visible = false
 			
-			pencil_size_spin_box.min_value = settings.eraser_pencil_settings.size_limits.x
-			pencil_size_spin_box.max_value = settings.eraser_pencil_settings.size_limits.y
+			#pencil_size_spin_box.min_value = settings.eraser_pencil_settings.size_limits.x
+			#pencil_size_spin_box.max_value = settings.eraser_pencil_settings.size_limits.y
 			pencil_size_spin_box.value = settings.eraser_pencil_settings.size
 		Enums.DrawingTool.ERASER_BRUSH:
 			pencil_size_spin_box.visible = false
@@ -152,8 +152,8 @@ func change_tool() -> void:
 			color_picker_button.visible = false
 			pressure_spin_box.visible = true
 			
-			brush_size_spin_box.min_value = settings.eraser_brush_settings.size_limits.x
-			brush_size_spin_box.max_value = settings.eraser_brush_settings.size_limits.y
+			#brush_size_spin_box.min_value = settings.eraser_brush_settings.size_limits.x
+			#brush_size_spin_box.max_value = settings.eraser_brush_settings.size_limits.y
 			brush_size_spin_box.value = settings.eraser_brush_settings.size
 			pressure_spin_box.value = settings.eraser_brush_settings.pressure * 100.0
 		Enums.DrawingTool.MOVE:#, Enums.DrawingTool.BOX_SELECT:
@@ -165,10 +165,10 @@ func change_tool() -> void:
 
 func change_settings(sett: DrawingSettings) -> void:
 	settings = sett
-	pencil_size_spin_box.min_value = settings.pencil_settings.size_limits.x
-	pencil_size_spin_box.max_value = settings.pencil_settings.size_limits.y
-	brush_size_spin_box.min_value = settings.brush_settings.size_limits.x
-	brush_size_spin_box.max_value = settings.brush_settings.size_limits.y
+	#pencil_size_spin_box.min_value = settings.pencil_settings.size_limits.x
+	#pencil_size_spin_box.max_value = settings.pencil_settings.size_limits.y
+	#brush_size_spin_box.min_value = settings.brush_settings.size_limits.x
+	#brush_size_spin_box.max_value = settings.brush_settings.size_limits.y
 
 
 func set_accent_color(color: Color) -> void:
