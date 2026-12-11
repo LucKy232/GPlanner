@@ -51,18 +51,18 @@ void fragment() {
 
 /*
 vec2 tangentIntersect( in vec2 p ) {
-    float dist = distance(p1, p2);
-    float u = (((p.x - p1.x) * (p2.x - p1.x)) + ((p.y - p1.y) * (p2.y - p1.y))) / (dist * dist);
-    return vec2(p1.x + u * (p2.x - p1.x),
-                p1.y + u * (p2.y - p1.y));
+	float dist = distance(p1, p2);
+	float u = (((p.x - p1.x) * (p2.x - p1.x)) + ((p.y - p1.y) * (p2.y - p1.y))) / (dist * dist);
+	return vec2(p1.x + u * (p2.x - p1.x),
+				p1.y + u * (p2.y - p1.y));
 }
 */
 
 //vec2 NearestPointOnFiniteLine( in vec2 p )
 //{
-    //vec2 line = normalize(p2 - p1);
-    //vec2 v = p - p1;
-    //float d = dot(v, line);
-    //d = clamp(d, 0.0, distance(p1, p2));
-    //return p1 + line * d;
+	//vec2 line = normalize(p2 - p1);
+	//vec2 v = p - p1;
+	//float d = dot(v, line);
+	//d = clamp(d, 0.0, distance(p1, p2));
+	//return p1 + line * d;
 //}
