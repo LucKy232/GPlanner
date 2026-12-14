@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://boipjnw4fnk7b"]
+
+[ext_resource type="Script" uid="uid://2ip16jcxxeoc" path="res://Scripts/shortcut_info_row.gd" id="1_gp1iw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_373hh"]
+content_margin_left = 20.0
+content_margin_top = 2.0
+
+[node name="ShortcutInfoRow" type="VBoxContainer" unique_id=623977641]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gp1iw")
+
+[node name="ShortcutDescription" type="Label" parent="." unique_id=1941598931]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_373hh")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_373hh")
+
+[node name="KeyLabels" type="HBoxContainer" parent="." unique_id=2131643661]
+layout_mode = 2
+size_flags_horizontal = 2

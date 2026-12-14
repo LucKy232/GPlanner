@@ -39,6 +39,7 @@
 [ext_resource type="Texture2D" uid="uid://bq8p1ptkssix3" path="res://Icons/move_arrows.svg" id="23_viu5a"]
 [ext_resource type="Theme" uid="uid://wy7rn1htyv6b" path="res://Themes/file_tab_bar_theme.tres" id="33_mplvr"]
 [ext_resource type="Theme" uid="uid://bwt62i0oqfpsn" path="res://Themes/Buttons/add_tab_button_theme.tres" id="33_rpyod"]
+[ext_resource type="PackedScene" uid="uid://begu7vc6nvcaj" path="res://Scenes/shortcut_info.tscn" id="35_m0uwk"]
 
 [sub_resource type="Theme" id="Theme_6l7je"]
 MarginContainer/constants/margin_bottom = 38
@@ -270,6 +271,18 @@ visibility_layer = 2
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
+
+[node name="ShortcutInfo" parent="MarginContainer" unique_id=928219697 node_paths=PackedStringArray("category_vbox") instance=ExtResource("35_m0uwk")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+category_vbox = {
+0: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/CanvasShortcutsContainer/CanvasShortcutsVBox"),
+1: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/ToolsShortcutsContainer/ToolsShortcutsVBox"),
+2: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/DrawingShortcutsContainer/DrawingShortcutsVBox"),
+3: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/EditingShortcutsContainer/EditingShortcutsVBox"),
+4: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/ListEditingShortcutsContainer/ListEditingShortcutsVBox")
+}
 
 [node name="SettingsDrawer" parent="." unique_id=362310462 instance=ExtResource("8_2ebs2")]
 unique_name_in_owner = true

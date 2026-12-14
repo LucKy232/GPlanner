@@ -1194,14 +1194,14 @@ func _on_control_input_ended(control: Control) -> void:
 func _on_control_dragged(event_relative: Vector2, control: Control) -> void:
 	if !control or !is_dragging:
 		return
-	if tool_id == Enums.Tool.SELECT or tool_id == Enums.Tool.ELEMENT_STYLE_SETTINGS:
+	if tool_id == Enums.Tool.SELECT or tool_id == Enums.Tool.STYLE_SETTINGS:
 		change_control_position(control, control.position, control.position + event_relative / scale)
 
 
 func _on_control_resized(event_relative: Vector2, control: Control) -> void:
 	if !control or !is_resizing:
 		return
-	if tool_id == Enums.Tool.SELECT or tool_id == Enums.Tool.ELEMENT_STYLE_SETTINGS:
+	if tool_id == Enums.Tool.SELECT or tool_id == Enums.Tool.STYLE_SETTINGS:
 		change_control_size(control, control.size + event_relative / scale)
 
 
@@ -1335,7 +1335,7 @@ func _on_text_element_gui_input(event: InputEvent, elem_id: int) -> void:
 				add_connection()
 		if tool_id == Enums.Tool.REMOVE_CONNECTIONS:
 			remove_connections_from_element(elem_id)
-		if (tool_id == Enums.Tool.SELECT or tool_id == Enums.Tool.ELEMENT_STYLE_SETTINGS):
+		if (tool_id == Enums.Tool.SELECT or tool_id == Enums.Tool.STYLE_SETTINGS):
 			select_element(elem_id)
 			# Distance to bottom-right corner, start resizing
 			if event.position.distance_to(elements[elem_id].size) < 18.0:
@@ -1349,7 +1349,7 @@ func _on_text_element_gui_input(event: InputEvent, elem_id: int) -> void:
 				object_container.move_child(elements[elem_id], 0) # Needs to receive mouse input last (first in tree)
 				elements[elem_id].cached_old_position = elements[elem_id].position
 				elements[elem_id].start_dragging()
-		if tool_id == Enums.Tool.ELEMENT_STYLE_SETTINGS:
+		if tool_id == Enums.Tool.STYLE_SETTINGS:
 			select_element(elem_id)
 	elif tool_id == Enums.Tool.REMOVE_ELEMENT and event.button_index == MOUSE_BUTTON_LEFT and event.is_released():
 		remove_element(elem_id)
@@ -1374,7 +1374,7 @@ func _on_object_list_mouse_input(event: InputEvent, list_id: int) -> void:
 				add_connection()
 		if tool_id == Enums.Tool.REMOVE_CONNECTIONS:
 			remove_connections_from_element(list_id)
-		if (tool_id == Enums.Tool.SELECT or tool_id == Enums.Tool.ELEMENT_STYLE_SETTINGS):
+		if (tool_id == Enums.Tool.SELECT or tool_id == Enums.Tool.STYLE_SETTINGS):
 			select_element(list_id)
 			# Distance to bottom-right corner, start resizing
 			if event.position.distance_to(elements[list_id].size) < 18.0:

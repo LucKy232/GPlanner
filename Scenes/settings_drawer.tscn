@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://kc71g6knpg0f" path="res://Icons/drawer_open.svg" id="3_2cnwg"]
 [ext_resource type="Theme" uid="uid://bfxmorphywksx" path="res://Themes/label_theme.tres" id="3_7h3a6"]
 [ext_resource type="Texture2D" uid="uid://cuhago8f7mb4k" path="res://Icons/drawer_close.svg" id="3_726xs"]
+[ext_resource type="Theme" uid="uid://y7w4cfil7ay0" path="res://Themes/Buttons/button_theme.tres" id="4_fqoi7"]
 [ext_resource type="StyleBox" uid="uid://dbhyjknms0hnr" path="res://Themes/Buttons/toggle_drawer_button_pressed.tres" id="5_5fwcl"]
 [ext_resource type="Script" uid="uid://b0ioikc1dokvh" path="res://AddonsOwn/tween_show_hide.gd" id="8_fqoi7"]
 
@@ -142,9 +143,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
 theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 5
+theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 5
+theme_override_constants/margin_bottom = 10
 
 [node name="Scroll" type="ScrollContainer" parent="PanelContainer/HBoxContainer/Background/MarginContainer" unique_id=453250856]
 layout_mode = 2
@@ -154,6 +155,13 @@ horizontal_scroll_mode = 0
 [node name="Settings" type="VBoxContainer" parent="PanelContainer/HBoxContainer/Background/MarginContainer/Scroll" unique_id=286550924]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="ShowShortcutInfoButton" type="Button" parent="PanelContainer/HBoxContainer/Background/MarginContainer/Scroll/Settings" unique_id=1350753646]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Show Shortcut Info"
+theme = ExtResource("4_fqoi7")
+text = "Show Shortcut Info"
 
 [node name="ShowPriorities" type="CheckBox" parent="PanelContainer/HBoxContainer/Background/MarginContainer/Scroll/Settings" unique_id=1997151494]
 unique_name_in_owner = true

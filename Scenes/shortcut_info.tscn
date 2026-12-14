@@ -1,0 +1,656 @@
+[gd_scene format=3 uid="uid://begu7vc6nvcaj"]
+
+[ext_resource type="Script" uid="uid://bdfir1sdav7a8" path="res://Scripts/shortcut_info.gd" id="1_kwi40"]
+[ext_resource type="Theme" uid="uid://difn8r11pk3w" path="res://Themes/panel_theme.tres" id="1_udsxi"]
+[ext_resource type="Script" uid="uid://dhed3wf723ulu" path="res://Scripts/shortcut_data.gd" id="3_5yxvd"]
+[ext_resource type="Texture2D" uid="uid://end3da7uy1ct" path="res://Icons/close_button.svg" id="4_in43r"]
+[ext_resource type="Theme" uid="uid://cw8atuqgsg4w0" path="res://Themes/scroll_container_theme.tres" id="5_373hh"]
+[ext_resource type="Theme" uid="uid://dwfx3dk0rgmdw" path="res://Scenes/foldable_container_minimal_theme.tres" id="6_63qu3"]
+
+[sub_resource type="InputEventAction" id="InputEventAction_in43r"]
+action = &"pan"
+
+[sub_resource type="Resource" id="Resource_a5gic"]
+script = ExtResource("3_5yxvd")
+description = "Pan"
+action = SubResource("InputEventAction_in43r")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_1ead7"]
+action = &"zoom_cycle"
+
+[sub_resource type="Resource" id="Resource_2wxcs"]
+script = ExtResource("3_5yxvd")
+description = "Cycle Zoom"
+action = SubResource("InputEventAction_1ead7")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_63qu3"]
+action = &"zoom_in"
+
+[sub_resource type="Resource" id="Resource_373hh"]
+script = ExtResource("3_5yxvd")
+description = "Zoom In"
+action = SubResource("InputEventAction_63qu3")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_kmhdj"]
+action = &"zoom_out"
+
+[sub_resource type="Resource" id="Resource_fbdnq"]
+script = ExtResource("3_5yxvd")
+description = "Zoom Out"
+action = SubResource("InputEventAction_kmhdj")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_5yxvd"]
+action = &"ui_undo"
+
+[sub_resource type="Resource" id="Resource_5yxvd"]
+script = ExtResource("3_5yxvd")
+description = "Undo"
+action = SubResource("InputEventAction_5yxvd")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_373hh"]
+action = &"ui_redo"
+
+[sub_resource type="Resource" id="Resource_63qu3"]
+script = ExtResource("3_5yxvd")
+description = "Redo"
+action = SubResource("InputEventAction_373hh")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_fbdnq"]
+action = &"ui_paste"
+
+[sub_resource type="Resource" id="Resource_kmhdj"]
+script = ExtResource("3_5yxvd")
+description = "Paste Image"
+action = SubResource("InputEventAction_fbdnq")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_hllbb"]
+action = &"save_file"
+
+[sub_resource type="Resource" id="Resource_fiw3n"]
+script = ExtResource("3_5yxvd")
+description = "Save File"
+action = SubResource("InputEventAction_hllbb")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_n87lq"]
+action = &"fullscreen_borderless"
+
+[sub_resource type="Resource" id="Resource_6exhy"]
+script = ExtResource("3_5yxvd")
+description = "Toggle Fullscreen Borderless"
+action = SubResource("InputEventAction_n87lq")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_fiw3n"]
+action = &"switch_app_mode"
+
+[sub_resource type="Resource" id="Resource_vn1k5"]
+script = ExtResource("3_5yxvd")
+description = "Switch Mode"
+category = 1
+action = SubResource("InputEventAction_fiw3n")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_o8vst"]
+action = &"toggle_shortcut_info"
+
+[sub_resource type="Resource" id="Resource_dksbf"]
+script = ExtResource("3_5yxvd")
+description = "Toggle Shortcut Info Panel"
+action = SubResource("InputEventAction_o8vst")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_2wxcs"]
+action = &"select_element_tool"
+
+[sub_resource type="Resource" id="Resource_in43r"]
+script = ExtResource("3_5yxvd")
+description = "Select & Move"
+category = 1
+action = SubResource("InputEventAction_2wxcs")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_mhla1"]
+action = &"add_text_element_tool"
+
+[sub_resource type="Resource" id="Resource_1ead7"]
+script = ExtResource("3_5yxvd")
+description = "Add Text"
+category = 1
+action = SubResource("InputEventAction_mhla1")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_t0wht"]
+action = &"add_list_tool"
+
+[sub_resource type="Resource" id="Resource_saurx"]
+script = ExtResource("3_5yxvd")
+description = "Add List"
+category = 1
+action = SubResource("InputEventAction_t0wht")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_next4"]
+action = &"remove_tool"
+
+[sub_resource type="Resource" id="Resource_umfjm"]
+script = ExtResource("3_5yxvd")
+description = "Remove"
+category = 1
+action = SubResource("InputEventAction_next4")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_saurx"]
+action = &"style_settings_tool"
+
+[sub_resource type="Resource" id="Resource_t0wht"]
+script = ExtResource("3_5yxvd")
+description = "Style Settings"
+category = 1
+action = SubResource("InputEventAction_saurx")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_umfjm"]
+action = &"add_connection_tool"
+
+[sub_resource type="Resource" id="Resource_next4"]
+script = ExtResource("3_5yxvd")
+description = "Add Connection"
+category = 1
+action = SubResource("InputEventAction_umfjm")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_in852"]
+action = &"remove_connection_tool"
+
+[sub_resource type="Resource" id="Resource_cmy8o"]
+script = ExtResource("3_5yxvd")
+description = "Remove Connections"
+category = 1
+action = SubResource("InputEventAction_in852")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_cmy8o"]
+action = &"pencil_tool"
+
+[sub_resource type="Resource" id="Resource_4bog4"]
+script = ExtResource("3_5yxvd")
+description = "Pencil"
+category = 2
+action = SubResource("InputEventAction_cmy8o")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_57ihv"]
+action = &"brush_tool"
+
+[sub_resource type="Resource" id="Resource_mhla1"]
+script = ExtResource("3_5yxvd")
+description = "Brush"
+category = 2
+action = SubResource("InputEventAction_57ihv")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_4bog4"]
+action = &"eraser_pencil_tool"
+
+[sub_resource type="Resource" id="Resource_57ihv"]
+script = ExtResource("3_5yxvd")
+description = "Pencil Eraser"
+category = 2
+action = SubResource("InputEventAction_4bog4")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_mkrr1"]
+action = &"eraser_brush_tool"
+
+[sub_resource type="Resource" id="Resource_vemrf"]
+script = ExtResource("3_5yxvd")
+description = "Brush Eraser"
+category = 2
+action = SubResource("InputEventAction_mkrr1")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_vn1k5"]
+action = &"drawing_move_tool"
+
+[sub_resource type="Resource" id="Resource_h61p4"]
+script = ExtResource("3_5yxvd")
+description = "Image Move"
+category = 2
+action = SubResource("InputEventAction_vn1k5")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_pcxlj"]
+action = &"increase_tool_size"
+
+[sub_resource type="Resource" id="Resource_is1ew"]
+script = ExtResource("3_5yxvd")
+description = "Increase Size"
+category = 2
+action = SubResource("InputEventAction_pcxlj")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_hsamh"]
+action = &"decrease_tool_size"
+
+[sub_resource type="Resource" id="Resource_oyn7c"]
+script = ExtResource("3_5yxvd")
+description = "Decrease Size"
+category = 2
+action = SubResource("InputEventAction_hsamh")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_vemrf"]
+action = &"increase_pressure"
+
+[sub_resource type="Resource" id="Resource_pcxlj"]
+script = ExtResource("3_5yxvd")
+description = "Increase Pressure Multiplier"
+category = 2
+action = SubResource("InputEventAction_vemrf")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_oyn7c"]
+action = &"decrease_pressure"
+
+[sub_resource type="Resource" id="Resource_hsamh"]
+script = ExtResource("3_5yxvd")
+description = "Decrease Pressure Multiplier"
+category = 2
+action = SubResource("InputEventAction_oyn7c")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_kny7y"]
+action = &"show_color_picker"
+
+[sub_resource type="Resource" id="Resource_hllbb"]
+script = ExtResource("3_5yxvd")
+description = "Show Color Picker"
+category = 2
+action = SubResource("InputEventAction_kny7y")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_is1ew"]
+action = &"draw_straight"
+
+[sub_resource type="Resource" id="Resource_kny7y"]
+script = ExtResource("3_5yxvd")
+description = "Snap Drawing"
+category = 2
+action = SubResource("InputEventAction_is1ew")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_6qr24"]
+action = &"edit_element"
+
+[sub_resource type="Resource" id="Resource_m813l"]
+script = ExtResource("3_5yxvd")
+description = "Edit Text"
+category = 3
+action = SubResource("InputEventAction_6qr24")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_yxyff"]
+action = &"exit_text_edit"
+
+[sub_resource type="Resource" id="Resource_8noqg"]
+script = ExtResource("3_5yxvd")
+description = "Exit Text Edit"
+category = 3
+action = SubResource("InputEventAction_yxyff")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_ljyty"]
+action = &"ui_text_newline"
+
+[sub_resource type="Resource" id="Resource_8i55p"]
+script = ExtResource("3_5yxvd")
+description = "New Line"
+category = 3
+action = SubResource("InputEventAction_ljyty")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_h61p4"]
+action = &"style_preset_0"
+
+[sub_resource type="Resource" id="Resource_6qr24"]
+script = ExtResource("3_5yxvd")
+description = "Assign Individual Style"
+category = 3
+action = SubResource("InputEventAction_h61p4")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_8noqg"]
+action = &"style_preset_1"
+
+[sub_resource type="Resource" id="Resource_yxyff"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 1"
+category = 3
+action = SubResource("InputEventAction_8noqg")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_m813l"]
+action = &"style_preset_2"
+
+[sub_resource type="Resource" id="Resource_ljyty"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 2"
+category = 3
+action = SubResource("InputEventAction_m813l")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_p6jue"]
+action = &"style_preset_3"
+
+[sub_resource type="Resource" id="Resource_sevt1"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 3"
+category = 3
+action = SubResource("InputEventAction_p6jue")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_8i55p"]
+action = &"style_preset_4"
+
+[sub_resource type="Resource" id="Resource_p6jue"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 4"
+category = 3
+action = SubResource("InputEventAction_8i55p")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_mpgeh"]
+action = &"style_preset_5"
+
+[sub_resource type="Resource" id="Resource_u8sdy"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 5"
+category = 3
+action = SubResource("InputEventAction_mpgeh")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_3hpud"]
+action = &"style_preset_6"
+
+[sub_resource type="Resource" id="Resource_n87lq"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 6"
+category = 3
+action = SubResource("InputEventAction_3hpud")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_sevt1"]
+action = &"style_preset_7"
+
+[sub_resource type="Resource" id="Resource_mpgeh"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 7"
+category = 3
+action = SubResource("InputEventAction_sevt1")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_u8sdy"]
+action = &"style_preset_8"
+
+[sub_resource type="Resource" id="Resource_3hpud"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 8"
+category = 3
+action = SubResource("InputEventAction_u8sdy")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_6exhy"]
+action = &"style_preset_9"
+
+[sub_resource type="Resource" id="Resource_o8vst"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 9"
+category = 3
+action = SubResource("InputEventAction_6exhy")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_dksbf"]
+action = &"style_preset_10"
+
+[sub_resource type="Resource" id="Resource_24wcn"]
+script = ExtResource("3_5yxvd")
+description = "Assign Style 10"
+category = 3
+action = SubResource("InputEventAction_dksbf")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_utvfm"]
+action = &"edit_element"
+
+[sub_resource type="Resource" id="Resource_2y8uh"]
+script = ExtResource("3_5yxvd")
+description = "Edit Last Selected Entry"
+category = 4
+action = SubResource("InputEventAction_utvfm")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_0ko7a"]
+action = &"edit_list_title"
+
+[sub_resource type="Resource" id="Resource_u47ru"]
+script = ExtResource("3_5yxvd")
+description = "Edit List Title"
+category = 4
+action = SubResource("InputEventAction_0ko7a")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_5poyw"]
+action = &"exit_text_edit"
+
+[sub_resource type="Resource" id="Resource_utvfm"]
+script = ExtResource("3_5yxvd")
+description = "Exit Text Edit"
+category = 4
+action = SubResource("InputEventAction_5poyw")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_2y8uh"]
+action = &"toggle_list_title"
+
+[sub_resource type="Resource" id="Resource_0ko7a"]
+script = ExtResource("3_5yxvd")
+description = "Toggle List Title"
+category = 4
+action = SubResource("InputEventAction_2y8uh")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_24wcn"]
+action = &"add_list_text_entry"
+
+[sub_resource type="Resource" id="Resource_48kqa"]
+script = ExtResource("3_5yxvd")
+description = "Add List Text Entry"
+category = 4
+action = SubResource("InputEventAction_24wcn")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_iqgta"]
+action = &"add_list_link_entry"
+
+[sub_resource type="Resource" id="Resource_5poyw"]
+script = ExtResource("3_5yxvd")
+description = "Add List Link Entry"
+category = 4
+action = SubResource("InputEventAction_iqgta")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_48kqa"]
+action = &"erase_selected_list_entry"
+
+[sub_resource type="Resource" id="Resource_iqgta"]
+script = ExtResource("3_5yxvd")
+description = "Erase List Entry"
+category = 4
+action = SubResource("InputEventAction_48kqa")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_38emt"]
+action = &"edit_previous_in_list"
+
+[sub_resource type="Resource" id="Resource_bk6g5"]
+script = ExtResource("3_5yxvd")
+description = "Select Previous Entry"
+category = 4
+action = SubResource("InputEventAction_38emt")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_u47ru"]
+action = &"edit_next_in_list"
+
+[sub_resource type="Resource" id="Resource_38emt"]
+script = ExtResource("3_5yxvd")
+description = "Select Next Entry"
+category = 4
+action = SubResource("InputEventAction_u47ru")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_tpgdn"]
+action = &"move_list_entry_up"
+
+[sub_resource type="Resource" id="Resource_tkwvq"]
+script = ExtResource("3_5yxvd")
+description = "Move Entry Up"
+category = 4
+action = SubResource("InputEventAction_tpgdn")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_bk6g5"]
+action = &"move_list_entry_down"
+
+[sub_resource type="Resource" id="Resource_tpgdn"]
+script = ExtResource("3_5yxvd")
+description = "Move Entry Down"
+category = 4
+action = SubResource("InputEventAction_bk6g5")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_u5bix"]
+action = &"ui_copy"
+
+[sub_resource type="Resource" id="Resource_pmrmu"]
+script = ExtResource("3_5yxvd")
+description = "Copy List as Text"
+category = 4
+action = SubResource("InputEventAction_u5bix")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[node name="ShortcutInfo" type="PanelContainer" unique_id=928219697 node_paths=PackedStringArray("category_vbox")]
+z_index = 5
+custom_minimum_size = Vector2(350, 350)
+offset_right = 350.0
+offset_bottom = 350.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = ExtResource("1_udsxi")
+script = ExtResource("1_kwi40")
+shortcuts = Array[ExtResource("3_5yxvd")]([SubResource("Resource_a5gic"), SubResource("Resource_2wxcs"), SubResource("Resource_373hh"), SubResource("Resource_fbdnq"), SubResource("Resource_5yxvd"), SubResource("Resource_63qu3"), SubResource("Resource_kmhdj"), SubResource("Resource_fiw3n"), SubResource("Resource_6exhy"), SubResource("Resource_vn1k5"), SubResource("Resource_dksbf"), SubResource("Resource_in43r"), SubResource("Resource_1ead7"), SubResource("Resource_saurx"), SubResource("Resource_umfjm"), SubResource("Resource_t0wht"), SubResource("Resource_next4"), SubResource("Resource_cmy8o"), SubResource("Resource_4bog4"), SubResource("Resource_mhla1"), SubResource("Resource_57ihv"), SubResource("Resource_vemrf"), SubResource("Resource_h61p4"), SubResource("Resource_is1ew"), SubResource("Resource_oyn7c"), SubResource("Resource_pcxlj"), SubResource("Resource_hsamh"), SubResource("Resource_hllbb"), SubResource("Resource_kny7y"), SubResource("Resource_m813l"), SubResource("Resource_8noqg"), SubResource("Resource_8i55p"), SubResource("Resource_6qr24"), SubResource("Resource_yxyff"), SubResource("Resource_ljyty"), SubResource("Resource_sevt1"), SubResource("Resource_p6jue"), SubResource("Resource_u8sdy"), SubResource("Resource_n87lq"), SubResource("Resource_mpgeh"), SubResource("Resource_3hpud"), SubResource("Resource_o8vst"), SubResource("Resource_24wcn"), SubResource("Resource_2y8uh"), SubResource("Resource_u47ru"), SubResource("Resource_utvfm"), SubResource("Resource_0ko7a"), SubResource("Resource_48kqa"), SubResource("Resource_5poyw"), SubResource("Resource_iqgta"), SubResource("Resource_bk6g5"), SubResource("Resource_38emt"), SubResource("Resource_tkwvq"), SubResource("Resource_tpgdn"), SubResource("Resource_pmrmu")])
+category_vbox = {
+0: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/CanvasShortcutsContainer/CanvasShortcutsVBox"),
+1: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/ToolsShortcutsContainer/ToolsShortcutsVBox"),
+2: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/DrawingShortcutsContainer/DrawingShortcutsVBox"),
+3: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/EditingShortcutsContainer/EditingShortcutsVBox"),
+4: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/ListEditingShortcutsContainer/ListEditingShortcutsVBox")
+}
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1142483604]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=4864608]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleHBox" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=805602559]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/VBoxContainer/TitleHBox" unique_id=2107533007]
+layout_mode = 2
+size_flags_horizontal = 18
+theme_override_font_sizes/font_size = 20
+text = "Shortcut Info"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="MarginContainer/VBoxContainer/TitleHBox" unique_id=1836752086]
+texture_filter = 2
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 10
+tooltip_text = "Close"
+icon = ExtResource("4_in43r")
+expand_icon = true
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/VBoxContainer" unique_id=1335621556]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme = ExtResource("5_373hh")
+horizontal_scroll_mode = 0
+scroll_hint_mode = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ScrollContainer" unique_id=601175473]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 15
+
+[node name="CanvasShortcutsContainer" type="FoldableContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=2001702799]
+layout_mode = 2
+theme = ExtResource("6_63qu3")
+title = "Canvas"
+title_alignment = 1
+
+[node name="CanvasShortcutsVBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/CanvasShortcutsContainer" unique_id=1399498453]
+layout_mode = 2
+
+[node name="ToolsShortcutsContainer" type="FoldableContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=749941532]
+layout_mode = 2
+theme = ExtResource("6_63qu3")
+title = "Tools"
+title_alignment = 1
+
+[node name="ToolsShortcutsVBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/ToolsShortcutsContainer" unique_id=62422552]
+layout_mode = 2
+
+[node name="DrawingShortcutsContainer" type="FoldableContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1959421647]
+layout_mode = 2
+theme = ExtResource("6_63qu3")
+title = "Drawing"
+title_alignment = 1
+
+[node name="DrawingShortcutsVBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/DrawingShortcutsContainer" unique_id=692934057]
+layout_mode = 2
+
+[node name="EditingShortcutsContainer" type="FoldableContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=69582431]
+layout_mode = 2
+theme = ExtResource("6_63qu3")
+title = "Editing"
+title_alignment = 1
+
+[node name="EditingShortcutsVBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/EditingShortcutsContainer" unique_id=1767393181]
+layout_mode = 2
+
+[node name="ListEditingShortcutsContainer" type="FoldableContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=315240946]
+layout_mode = 2
+theme = ExtResource("6_63qu3")
+title = "List Editing"
+title_alignment = 1
+
+[node name="ListEditingShortcutsVBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/ListEditingShortcutsContainer" unique_id=1423830400]
+layout_mode = 2
+
+[connection signal="pressed" from="MarginContainer/VBoxContainer/TitleHBox/CloseButton" to="." method="_on_close_button_pressed"]

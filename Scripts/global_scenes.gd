@@ -15,6 +15,9 @@ const canvas_drawing_group_scene: String = "uid://ciqbw443fikno"
 const temp_drawing_action_scene: String = "uid://cpu02i5li1jfy"
 const drawing_region_scene: String = "uid://cco3y5ld1vdkm"
 const clipboard_image_scene: String = "uid://cph01rtbsrwne"
+# Shortcuts
+const shortcut_label_scene: String = "uid://lg88pa6qnqh"
+const shortcut_info_row: String = "uid://boipjnw4fnk7b"
 
 
 static func test_scene_paths() -> void:
@@ -40,3 +43,7 @@ static func test_scene_paths() -> void:
 		push_error("Invalid UID for drawing_region_scene!")
 	if ResourceUID.ensure_path(clipboard_image_scene) == "":
 		push_error("Invalid UID for clipboard_image_scene!")
+	if ResourceUID.ensure_path(shortcut_label_scene) == "":
+		push_error("Invalid UID for shortcut_label_scene!")
+	if ResourceUID.ensure_path(shortcut_info_row) == "":
+		push_error("Invalid UID for shortcut_info_row!")

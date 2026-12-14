@@ -38,7 +38,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if !canvas_groups.has(current_canvas):
 		return
-	if Input.is_action_just_pressed("clipboard_paste"):
+	if Input.is_action_just_pressed("ui_paste"):
 		if DisplayServer.clipboard_has_image():
 			canvas_groups[current_canvas].add_clipboard_image(DisplayServer.clipboard_get_image(), position, scale)
 			added_clipboard_image.emit()

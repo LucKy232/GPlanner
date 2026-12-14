@@ -1,5 +1,6 @@
 class_name SettingsDrawer extends Control
 
+@onready var show_shortcut_info_button: Button = %ShowShortcutInfoButton
 @onready var show_priorities: CheckBox = %ShowPriorities
 @onready var show_priority_tool: CheckBox = %ShowPriorityTool
 @onready var priority_filter_label: Label = %PriorityFilterLabel

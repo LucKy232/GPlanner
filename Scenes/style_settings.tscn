@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" uid="uid://xv4rl5pxidm7" path="res://Icons/rename_button.svg" id="16_mddg7"]
 [ext_resource type="Theme" uid="uid://ciym00oppex0k" path="res://Themes/button_theme_minimal.tres" id="18_ic67r"]
 [ext_resource type="Theme" uid="uid://dwboubtw2bfss" path="res://Themes/Buttons/checkbox_theme.tres" id="18_ngn7r"]
+[ext_resource type="Theme" uid="uid://cw8atuqgsg4w0" path="res://Themes/scroll_container_theme.tres" id="20_assiw"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6vqs3"]
 
@@ -70,31 +71,6 @@ VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_2hf5v")
 VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_bv2of")
 
 [sub_resource type="Theme" id="Theme_553ya"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rhtjl"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 12.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ngn7r"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 12.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ek6ul"]
-bg_color = Color(0.09239706, 0.09239707, 0.092397, 1)
-
-[sub_resource type="Theme" id="Theme_6vqs3"]
-ScrollContainer/constants/scrollbar_h_separation = 15
-ScrollContainer/constants/scrollbar_v_separation = 0
-ScrollContainer/styles/focus = SubResource("StyleBoxEmpty_rhtjl")
-ScrollContainer/styles/panel = SubResource("StyleBoxEmpty_ngn7r")
-VScrollBar/styles/grabber = SubResource("StyleBoxFlat_kgcqr")
-VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_xbo64")
-VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_2hf5v")
-VScrollBar/styles/scroll = SubResource("StyleBoxFlat_ek6ul")
 
 [node name="StyleSettings" type="PanelContainer" unique_id=589894355]
 z_index = 5
@@ -413,7 +389,7 @@ expand_icon = true
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme = SubResource("Theme_6vqs3")
+theme = ExtResource("20_assiw")
 horizontal_scroll_mode = 4
 vertical_scroll_mode = 4
 scroll_hint_mode = 1

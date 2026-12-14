@@ -7,6 +7,7 @@ extends Control
 @onready var drawing_tool_bar: DrawingToolBar = %DrawingToolBar
 @onready var settings_drawer: SettingsDrawer = %SettingsDrawer
 @onready var style_settings: StyleSettings = %StyleSettings
+@onready var shortcut_info: ShortcutInfo = %ShortcutInfo
 @onready var zoom_indicator: ZoomIndicator = %ZoomIndicator
 @onready var pan_indicator_camera: PanIndicatorCamera = %PanIndicatorCamera
 @onready var status_bar: StatusBar = %StatusBar
@@ -181,6 +182,8 @@ func _process(_delta):
 		toggle_borderless_window()
 	if Input.is_action_just_pressed("save_file") and input_enabled:
 		_on_save_button_pressed()
+	if Input.is_action_just_pressed("toggle_shortcut_info") and input_enabled:
+		toggle_shortcut_info_panel()
 	if Input.is_action_just_pressed("edit_element"):
 		if selected_control_exists() and input_enabled and !Input.is_key_pressed(KEY_CTRL):
 			get_selected_control().enter_text_edit()
@@ -233,9 +236,9 @@ func _process(_delta):
 		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.REMOVE_ELEMENT]) and !Input.is_key_pressed(KEY_CTRL):
 			tool_box.select(Enums.Tool.REMOVE_ELEMENT)
 			_on_tool_box_item_selected(Enums.Tool.REMOVE_ELEMENT)
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ELEMENT_STYLE_SETTINGS]) and !Input.is_key_pressed(KEY_CTRL):
-			tool_box.select(Enums.Tool.ELEMENT_STYLE_SETTINGS)
-			_on_tool_box_item_selected(Enums.Tool.ELEMENT_STYLE_SETTINGS)
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.STYLE_SETTINGS]) and !Input.is_key_pressed(KEY_CTRL):
+			tool_box.select(Enums.Tool.STYLE_SETTINGS)
+			_on_tool_box_item_selected(Enums.Tool.STYLE_SETTINGS)
 		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_CONNECTION]) and !Input.is_key_pressed(KEY_CTRL):
 			tool_box.select(Enums.Tool.ADD_CONNECTION)
 			_on_tool_box_item_selected(Enums.Tool.ADD_CONNECTION)
@@ -253,7 +256,12 @@ func _notification(what):
 		#get_tree().quit() # Default behavior
 
 
+func toggle_shortcut_info_panel() -> void:
+	shortcut_info.visible = !shortcut_info.visible
+
+
 func connect_signals() -> void:
+	settings_drawer.show_shortcut_info_button.pressed.connect(toggle_shortcut_info_panel)
 	settings_drawer.show_priorities.toggled.connect(_on_show_priorities_toggled)
 	settings_drawer.show_priority_tool.toggled.connect(_on_show_priority_tool_toggled)
 	settings_drawer.priority_filter.value_changed.connect(_on_priority_filter_value_changed)
@@ -289,7 +297,7 @@ func create_tool_keybinds() -> void:
 	tool_keybinds[Enums.Tool.ADD_TEXT_ELEMENT] = "add_text_element_tool"
 	tool_keybinds[Enums.Tool.ADD_LIST] = "add_list_tool"
 	tool_keybinds[Enums.Tool.REMOVE_ELEMENT] = "remove_tool"
-	tool_keybinds[Enums.Tool.ELEMENT_STYLE_SETTINGS] = "element_style_settings_tool"
+	tool_keybinds[Enums.Tool.STYLE_SETTINGS] = "style_settings_tool"
 	tool_keybinds[Enums.Tool.ADD_CONNECTION] = "add_connection_tool"
 	tool_keybinds[Enums.Tool.REMOVE_CONNECTIONS] = "remove_connection_tool"
 	for tool in tool_keybinds:
@@ -913,9 +921,9 @@ func _on_tool_box_item_selected(index: Enums.Tool) -> void:
 	drawing_manager.toggle_clipboard_image_input(move_images)
 	if index != Enums.Tool.ADD_CONNECTION:
 		canvases[cc].reset_adding_connection()
-	if index == Enums.Tool.ELEMENT_STYLE_SETTINGS:
+	if index == Enums.Tool.STYLE_SETTINGS:
 		style_settings.toggle_visible(true)
-	elif index != Enums.Tool.ELEMENT_STYLE_SETTINGS and style_settings.is_panel_visible():
+	elif index != Enums.Tool.STYLE_SETTINGS and style_settings.is_panel_visible():
 		style_settings.toggle_visible(false)
 
 

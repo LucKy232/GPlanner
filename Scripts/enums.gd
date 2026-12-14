@@ -13,7 +13,7 @@ enum Tool {
 	ADD_TEXT_ELEMENT,
 	ADD_LIST,
 	REMOVE_ELEMENT,
-	ELEMENT_STYLE_SETTINGS,
+	STYLE_SETTINGS,
 	ADD_CONNECTION,
 	REMOVE_CONNECTIONS,
 }
@@ -97,6 +97,14 @@ enum FontEditMode {
 	TEXT,
 	TITLE,
 	ALL,
+}
+
+enum ShortcutCategory {
+	CANVAS,
+	TOOLS,
+	DRAWING,
+	EDITING,
+	EDITING_LIST,
 }
 
 const style_setting_names: Dictionary[StyleSetting, String] = {

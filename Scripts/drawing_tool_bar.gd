@@ -99,9 +99,9 @@ func create_keybinds() -> void:
 		for event in InputMap.action_get_events(keybinds[bind]):
 			var event_text: String = event.as_text()
 			event_text = event_text.replace("Kp", "Num")
-			event_text = event_text.replace(" (Physical)", "")
 			event_text = event_text.replace(" Subtract", "Minus")
 			event_text = event_text.replace(" Add", "Plus")
+			event_text = event_text.replace(" (Physical)", "")
 			
 			match bind:
 				SettingKeybind.PENCIL_SIZE_INCREASE, SettingKeybind.PENCIL_SIZE_DECREASE:

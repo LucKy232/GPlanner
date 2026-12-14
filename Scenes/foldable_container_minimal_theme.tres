@@ -1,0 +1,17 @@
+[gd_resource type="Theme" format=3 uid="uid://dwfx3dk0rgmdw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yrrfq"]
+bg_color = Color(0, 0, 0, 0.19607843)
+expand_margin_left = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xel2n"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0.1882353)
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[resource]
+FoldableContainer/styles/focus = SubResource("StyleBoxFlat_yrrfq")
+FoldableContainer/styles/panel = SubResource("StyleBoxFlat_xel2n")

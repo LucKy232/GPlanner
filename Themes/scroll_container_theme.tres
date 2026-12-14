@@ -1,0 +1,49 @@
+[gd_resource type="Theme" format=3 uid="uid://cw8atuqgsg4w0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rhtjl"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ngn7r"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kgcqr"]
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.8, 0.8, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xbo64"]
+bg_color = Color(0.79, 0.79, 0.79, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.8, 0.8, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2hf5v"]
+bg_color = Color(0.9098039, 0.9098039, 0.9098039, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.8, 0.8, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ek6ul"]
+bg_color = Color(0.09239706, 0.09239707, 0.092397, 1)
+
+[resource]
+ScrollContainer/constants/scrollbar_h_separation = 15
+ScrollContainer/constants/scrollbar_v_separation = 0
+ScrollContainer/styles/focus = SubResource("StyleBoxEmpty_rhtjl")
+ScrollContainer/styles/panel = SubResource("StyleBoxEmpty_ngn7r")
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_kgcqr")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_xbo64")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_2hf5v")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_ek6ul")
