@@ -181,7 +181,7 @@ func _process(_delta):
 		toggle_borderless_window()
 	if Input.is_action_just_pressed("save_file") and input_enabled:
 		_on_save_button_pressed()
-	if Input.is_action_just_pressed("edit_element") and !tool_box.is_selected(Enums.Tool.MARK_COMPLETED):
+	if Input.is_action_just_pressed("edit_element"):
 		if selected_control_exists() and input_enabled and !Input.is_key_pressed(KEY_CTRL):
 			get_selected_control().enter_text_edit()
 	if Input.is_action_pressed("ui_undo", true) and input_enabled and (input_repeat_timer.is_stopped() or first_input_repeat):
@@ -242,9 +242,6 @@ func _process(_delta):
 		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.REMOVE_CONNECTIONS]) and !Input.is_key_pressed(KEY_CTRL):
 			tool_box.select(Enums.Tool.REMOVE_CONNECTIONS)
 			_on_tool_box_item_selected(Enums.Tool.REMOVE_CONNECTIONS)
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.MARK_COMPLETED]) and !Input.is_key_pressed(KEY_CTRL):
-			tool_box.select(Enums.Tool.MARK_COMPLETED)
-			_on_tool_box_item_selected(Enums.Tool.MARK_COMPLETED)
 
 
 func _notification(what):
@@ -257,7 +254,6 @@ func _notification(what):
 
 
 func connect_signals() -> void:
-	settings_drawer.show_completed.toggled.connect(_on_show_completed_toggled)
 	settings_drawer.show_priorities.toggled.connect(_on_show_priorities_toggled)
 	settings_drawer.show_priority_tool.toggled.connect(_on_show_priority_tool_toggled)
 	settings_drawer.priority_filter.value_changed.connect(_on_priority_filter_value_changed)
@@ -296,7 +292,6 @@ func create_tool_keybinds() -> void:
 	tool_keybinds[Enums.Tool.ELEMENT_STYLE_SETTINGS] = "element_style_settings_tool"
 	tool_keybinds[Enums.Tool.ADD_CONNECTION] = "add_connection_tool"
 	tool_keybinds[Enums.Tool.REMOVE_CONNECTIONS] = "remove_connection_tool"
-	tool_keybinds[Enums.Tool.MARK_COMPLETED] = "mark_completed_tool"
 	for tool in tool_keybinds:
 		for event in InputMap.action_get_events(tool_keybinds[tool]):
 			tool_box.set_item_text(tool, ("%s (%s)") % [tool_box.get_item_text(tool), event.as_text().split(" ")[0]])
@@ -1051,10 +1046,6 @@ func _on_file_dialog_load_file_selected(path: String) -> void:
 	else:
 		_on_add_file_button_pressed()
 	load_file(path)
-
-
-func _on_show_completed_toggled(toggled_on: bool) -> void:
-	canvases[cc].toggle_show_completed(toggled_on)
 
 
 func _on_show_priorities_toggled(toggled_on: bool) -> void:

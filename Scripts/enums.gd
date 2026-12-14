@@ -16,7 +16,6 @@ enum Tool {
 	ELEMENT_STYLE_SETTINGS,
 	ADD_CONNECTION,
 	REMOVE_CONNECTIONS,
-	MARK_COMPLETED,
 }
 
 ## Corresponds to the SaveState of the PlannerCanvas, requests an action to be done after saving images in main.gd
@@ -41,7 +40,6 @@ enum Priority {
 enum Checkbox {
 	SHOW_PRIORITIES,
 	SHOW_PRIORITY_TOOL,
-	SHOW_COMPLETED,
 }
 
 ## Corresponds to the DrawingToolBox's Items, used in DrawingSettings class

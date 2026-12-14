@@ -23,7 +23,6 @@
 [ext_resource type="Texture2D" uid="uid://l7psu5evarxp" path="res://Icons/add_line.svg" id="13_psl12"]
 [ext_resource type="Texture2D" uid="uid://1jids2awyagv" path="res://Icons/remove_line.svg" id="14_2ebs2"]
 [ext_resource type="Theme" uid="uid://dao6v8vx8h5ip" path="res://Themes/text_edit_theme.tres" id="14_m0uwk"]
-[ext_resource type="Texture2D" uid="uid://dfq5wqtp3gjfd" path="res://Icons/checkbox.svg" id="15_2ebs2"]
 [ext_resource type="Texture2D" uid="uid://ck2luoi8jg6g" path="res://Icons/pencil.svg" id="15_5oxhp"]
 [ext_resource type="Theme" uid="uid://bw15nbn335862" path="res://Themes/text_edit_element_theme.tres" id="15_mffef"]
 [ext_resource type="PackedScene" uid="uid://cg3drsp3kg5hm" path="res://Scenes/drawing_manager.tscn" id="17_b48ew"]
@@ -162,7 +161,7 @@ theme = ExtResource("18_mplvr")
 allow_search = false
 auto_width = true
 auto_height = true
-item_count = 8
+item_count = 7
 max_columns = 9
 icon_mode = 0
 item_0/text = "Select & Move"
@@ -179,8 +178,6 @@ item_5/text = "Add Connection"
 item_5/icon = ExtResource("13_psl12")
 item_6/text = "Remove All Connections"
 item_6/icon = ExtResource("14_2ebs2")
-item_7/text = "Mark Text As Complete"
-item_7/icon = ExtResource("15_2ebs2")
 
 [node name="DrawingToolBox" type="ItemList" parent="MarginContainer/ToolVBox/ToolArea" unique_id=879489576]
 unique_name_in_owner = true

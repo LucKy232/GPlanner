@@ -1,6 +1,5 @@
 class_name SettingsDrawer extends Control
 
-@onready var show_completed: CheckBox = %ShowCompleted
 @onready var show_priorities: CheckBox = %ShowPriorities
 @onready var show_priority_tool: CheckBox = %ShowPriorityTool
 @onready var priority_filter_label: Label = %PriorityFilterLabel
@@ -19,7 +18,7 @@ var checkboxes: Array[CheckBox] = []
 func _ready() -> void:
 	toggle_drawer.set_pressed_no_signal(true)
 	_on_toggle_drawer_toggled(true)
-	checkboxes = [show_priorities, show_priority_tool, show_completed]
+	checkboxes = [show_priorities, show_priority_tool]
 
 
 func set_accent_color(c: Color) -> void:
@@ -34,8 +33,6 @@ func set_accent_color(c: Color) -> void:
 # If the values are the same, the signal doesn't get sent
 # Set the visual value and emit signal manually
 func update_data(settings: SettingsStates) -> void:
-	show_completed.set_pressed_no_signal(settings.checkbox_data[Enums.Checkbox.SHOW_COMPLETED])
-	show_completed.toggled.emit.call_deferred(settings.checkbox_data[Enums.Checkbox.SHOW_COMPLETED])
 	show_priorities.set_pressed_no_signal(settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITIES])
 	show_priorities.toggled.emit.call_deferred(settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITIES])
 	show_priority_tool.set_pressed_no_signal(settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITY_TOOL])

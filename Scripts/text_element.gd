@@ -4,10 +4,7 @@ class_name TextElement extends CanvasElement
 @export var maximum_text_edit_size_horizontal: float = 1000.0
 @export var text_edit_auto_size_horizontal: float = 400.0
 @export var text_edit_extra_size_horizontal: float = 400.0
-@export var completed_stylebox: StyleBoxFlat
 @export var text_edit_theme: Theme
-@export var text_edit_completed_theme: Theme
-@export var completed_z_index = 0
 @export var active_z_index = 1
 @export var selected_z_index = 2
 @onready var background: Panel = %Background
@@ -27,7 +24,6 @@ var priority_stylebox: StyleBoxFlat
 var preset_text_edit_theme: Theme
 var preset_background_stylebox: StyleBoxFlat
 var priority_id: Enums.Priority
-var completed: bool = false
 var has_style_preset: bool = false
 var priority_enabled: bool = false
 var priority_tool_enabled: bool = true
@@ -86,22 +82,9 @@ func end_input() -> void:
 
 
 func toggle_completed() -> void:
-	completed = !completed
-	set_size_fixed()	# Theme change also triggers resize
-	if completed:
-		background.add_theme_stylebox_override("panel", completed_stylebox)
-		priority_panel.visible = false
-		text_edit.theme = text_edit_completed_theme
-		z_index = completed_z_index
-	else:
-		if has_style_preset:
-			background.add_theme_stylebox_override("panel", preset_background_stylebox)
-			text_edit.theme = preset_text_edit_theme
-		else:
-			background.add_theme_stylebox_override("panel", individual_style.background_panel_style_box)
-			text_edit.theme = individual_style.text_edit_theme
-		priority_panel.visible = true
-		z_index = active_z_index
+	#set_size_fixed()	# Theme change also triggers resize
+	unassign_style_preset()
+	individual_style.set_background_color(GlobalColors.ui_gray)
 
 
 func set_priority_id(_priority_id: Enums.Priority) -> void:
@@ -110,8 +93,6 @@ func set_priority_id(_priority_id: Enums.Priority) -> void:
 
 func set_priority_color(color: Color) -> void:
 	priority_stylebox.bg_color = color
-	if completed:
-		priority_stylebox.bg_color.a = 0.4
 
 
 func set_priority_visible(toggled_on: bool) -> void:
@@ -190,7 +171,7 @@ func select() -> void:
 
 func deselect() -> void:
 	text_edit.apply_ime()
-	z_index = completed_z_index if completed else active_z_index
+	z_index = active_z_index
 	exit_text_edit()
 	grab_indicator.visible = false
 	priority_buttons_tween.toggle(false)
@@ -216,9 +197,8 @@ func change_style_preset(preset: PresetStyle) -> void:
 	preset_text_edit_theme = preset.text_edit_theme
 	preset_background_stylebox = preset.background_panel_style_box
 	set_size_fixed()	# Theme change also triggers resize
-	if !completed:
-		text_edit.theme = preset.text_edit_theme
-		background.add_theme_stylebox_override("panel", preset.background_panel_style_box)
+	text_edit.theme = preset.text_edit_theme
+	background.add_theme_stylebox_override("panel", preset.background_panel_style_box)
 
 
 func copy_style_preset(preset: PresetStyle) -> void:
@@ -234,12 +214,8 @@ func unassign_style_preset() -> void:
 	has_style_preset = false
 	style_preset = null
 	set_size_fixed()	# Theme change also triggers resize
-	if completed:
-		background.add_theme_stylebox_override("panel", completed_stylebox)
-		text_edit.theme = text_edit_completed_theme
-	else:
-		background.add_theme_stylebox_override("panel", individual_style.background_panel_style_box)
-		text_edit.theme = individual_style.text_edit_theme
+	background.add_theme_stylebox_override("panel", individual_style.background_panel_style_box)
+	text_edit.theme = individual_style.text_edit_theme
 
 
 func to_json() -> Dictionary:
@@ -247,7 +223,6 @@ func to_json() -> Dictionary:
 	var dict: Dictionary = {
 		"id": id,
 		"priority_id": priority_id,
-		"completed": completed,
 		"has_style_preset": has_style_preset,
 		"style_preset_id": style_preset_id,
 		"pos.x": position.x,

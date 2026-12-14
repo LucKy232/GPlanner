@@ -826,7 +826,6 @@ func canvas_state_to_json() -> Dictionary:
 		"scale.x": scale.x,
 		"scale.y": scale.y,
 		"zoom_level": zoom_level,
-		"show_completed": settings.checkbox_data[Enums.Checkbox.SHOW_COMPLETED],
 		"show_priorities": settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITIES],
 		"show_priority_tool": settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITY_TOOL],
 		"priority_filter_value": settings.priority_filter_value,
@@ -841,8 +840,6 @@ func rebuild_canvas_state(state: Dictionary) -> void:
 	scale.y = state["scale.y"]
 	if state.has("zoom_level"):
 		zoom_level = state["zoom_level"]
-	if state.has("show_completed"):
-		settings.checkbox_data[Enums.Checkbox.SHOW_COMPLETED] = bool(state["show_completed"])
 	if state.has("show_priorities"):
 		settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITIES] = bool(state["show_priorities"])
 	if state.has("show_priority_tool"):
@@ -862,11 +859,8 @@ func rebuild_elements(json_elems: Dictionary) -> void:
 			var pos: Vector2 = Vector2(json_elems[i]["pos.x"], json_elems[i]["pos.y"])
 			add_text_element(pos, elem_id)
 			var style_id: String = "individual"
-			var completed: bool = false
 			var has_style: bool = false
 			var priority_id: int = Enums.Priority.NONE
-			if json_elems[i].has("completed"):		# Field only exists at version 0.1.3 or above
-				completed = bool(json_elems[i]["completed"])
 			if json_elems[i].has("priority_id"):
 				priority_id = int(json_elems[i]["priority_id"])
 			if json_elems[i].has("priority_id"):
@@ -875,13 +869,11 @@ func rebuild_elements(json_elems: Dictionary) -> void:
 				has_style = bool(json_elems[i]["has_style_preset"])
 			if json_elems[i].has("style_preset_id"):
 				style_id = str(json_elems[i]["style_preset_id"])
-			elements[elem_id].change_size(Vector2(json_elems[i]["size.x"], json_elems[i]["size.y"]))
 			elements[elem_id].set_priority_id(priority_id as Enums.Priority)
 			elements[elem_id].set_priority_color(priority_colors[priority_id])
 			elements[elem_id].manual_resize = false
 			elements[elem_id].set_text(json_elems[i]["text"])
-			if completed:
-				elements[elem_id].toggle_completed()
+			elements[elem_id].change_size(Vector2(json_elems[i]["size.x"], json_elems[i]["size.y"]))
 			if has_style and style_presets.has(style_id):
 				elements[elem_id].change_style_preset(style_presets[style_id])
 				preset_to_elements[style_presets[style_id]].append(elem_id)
@@ -889,6 +881,9 @@ func rebuild_elements(json_elems: Dictionary) -> void:
 				elements[elem_id].individual_style.rebuild_from_json_dict(json_elems[i]["individual_style"])
 				request_change_style_font(elements[elem_id].individual_style)
 				elements[elem_id].unassign_style_preset()
+			# "completed" field only exists at or above v0.1.3 and below v0.6.0
+			if json_elems[i].has("completed") and bool(json_elems[i]["completed"]):
+				elements[elem_id].toggle_completed()
 	is_user_input = true
 
 
@@ -980,19 +975,6 @@ func erase_everything() -> void:
 	is_resizing = false
 
 
-func toggle_element_and_connections(elem_id: int, completed: bool) -> void:
-	if selected_control and selected_control is TextElement and selected_control.id == elem_id:
-		deselect_any()
-	elements[elem_id].visible = completed
-	
-	if elem_id in connections_p1:
-		for conn_id in connections_p1[elem_id]:
-			connections[conn_id].visible = completed
-	if elem_id in connections_p2:
-		for conn_id in connections_p2[elem_id]:
-			connections[conn_id].visible = completed
-
-
 func toggle_element(elem_id: int, state: bool) -> void:
 	if selected_control and selected_control is CanvasElement and selected_control.id == elem_id:
 		deselect_any()
@@ -1046,15 +1028,6 @@ func update_lists_canvas_scale() -> void:
 		elements[list_id].canvas_scale = scale.x
 
 
-func toggle_show_completed(toggled_on: bool) -> void:
-	settings.checkbox_data[Enums.Checkbox.SHOW_COMPLETED] = toggled_on
-	for i in text_elements:
-		if elements[i].completed and elements[i].priority_id <= settings.priority_filter_value:
-			toggle_element(i, toggled_on)
-	for i in elements:
-		toggle_connections(i)
-
-
 func toggle_show_priorities(toggled_on: bool) -> void:
 	settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITIES] = toggled_on
 	for elem_id in elements:
@@ -1071,10 +1044,7 @@ func toggle_show_priority_tool(toggled_on: bool, update_state: bool = true) -> v
 func change_priority_filter(value: int) -> void:
 	settings.priority_filter_value = value
 	for i in text_elements:
-		if elements[i].priority_id > value or (elements[i].completed and !settings.checkbox_data[Enums.Checkbox.SHOW_COMPLETED]):
-			toggle_element(i, false)
-		else:
-			toggle_element(i, true)
+		toggle_element(i, true)
 	for elem_id in elements:
 		toggle_connections(elem_id)
 		if elements[elem_id] is ObjectList:
@@ -1381,10 +1351,6 @@ func _on_text_element_gui_input(event: InputEvent, elem_id: int) -> void:
 				elements[elem_id].start_dragging()
 		if tool_id == Enums.Tool.ELEMENT_STYLE_SETTINGS:
 			select_element(elem_id)
-		if tool_id == Enums.Tool.MARK_COMPLETED:
-			canvas_changed()
-			elements[elem_id].toggle_completed()
-			toggle_element_and_connections(elem_id, settings.checkbox_data[Enums.Checkbox.SHOW_COMPLETED])
 	elif tool_id == Enums.Tool.REMOVE_ELEMENT and event.button_index == MOUSE_BUTTON_LEFT and event.is_released():
 		remove_element(elem_id)
 
@@ -1433,10 +1399,6 @@ func _on_element_text_box_active(elem_id: int) -> void:
 	if !elements.has(elem_id):
 		return
 	select_element(elem_id)
-	if tool_id == Enums.Tool.MARK_COMPLETED:
-		canvas_changed()
-		elements[elem_id].toggle_completed()
-		toggle_element_and_connections(elem_id, settings.checkbox_data[Enums.Checkbox.SHOW_COMPLETED])
 	if tool_id == Enums.Tool.ADD_CONNECTION:
 		if connection_candidate_1 == -1:
 			connection_candidate_1 = elem_id
