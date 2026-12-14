@@ -1459,10 +1459,10 @@ func _on_text_element_text_changed(elem_id: int, old_text: String, new_text: Str
 		return
 	canvas_changed()
 	undo_redo.create_action("Text changed|%d" % [elem_id], UndoRedo.MERGE_ENDS)
-	undo_redo.add_do_method(change_control_size_by_id.bind(elem_id, new_size))
 	undo_redo.add_do_method(set_text_element_text_by_id.bind(elem_id, new_text))
-	undo_redo.add_undo_method(change_control_size_by_id.bind(elem_id, old_size))
+	undo_redo.add_do_method(change_control_size_by_id.bind(elem_id, new_size))
 	undo_redo.add_undo_method(set_text_element_text_by_id.bind(elem_id, old_text))
+	undo_redo.add_undo_method(change_control_size_by_id.bind(elem_id, old_size))
 	undo_redo.commit_action(false)
 
 

@@ -140,6 +140,28 @@ func change_size(new_size: Vector2) -> void:
 	if (smaller and wraps < line_wrap_limit) or !smaller:
 		size = new_size
 		text_edit.custom_maximum_size.x = clampf(new_size.x - total_horizontal_margin, text_edit.custom_minimum_size.x, maximum_text_edit_size_horizontal)
+	#set_minimum_size_to_text_edit_size()
+
+
+func set_minimum_size_to_text_edit_size() -> void:
+	custom_minimum_size.y = text_edit.size.y + total_vertical_margin
+
+
+func resize_to_text_edit_size() -> void:
+	if !is_node_ready() or !text_edit or manual_resize or (old_text == get_text()):
+		return
+	var font_size: float = float(individual_style.font_size if !has_style_preset else style_preset.font_size)
+	var extra: float = lerpf(0.0, text_edit_extra_size_horizontal, clampf((font_size - 12.0) / 60.0, 0.0, 1.0))
+	var new_text: String = get_text()
+	# If typed newline, add extra size downwards 
+	if new_text.right(1) == "\n" and new_text.length() > old_text.length():
+		var lines_added: float = ceilf((text_edit.size.y + total_vertical_margin - size.y) / font_size)
+		if size.y < text_edit.size.y + total_vertical_margin:
+			change_size(size + Vector2(0.0, font_size * 1.1 + total_vertical_margin) * lines_added)
+	# If text_edit wrapped around & not past horizontal limit, add size to the right
+	elif size.y < text_edit.size.y + total_vertical_margin and size.x < text_edit_auto_size_horizontal + extra:
+		change_size(size + Vector2(font_size * 2.0, 0.0))
+	old_text_edit_size = text_edit.size
 
 
 func set_size_fixed() -> void:
@@ -282,15 +304,7 @@ func _on_visibility_changed() -> void:
 
 
 func _on_text_edit_resized() -> void:
-	if !is_node_ready() or !text_edit or manual_resize:
-		return
-	var font_size: float = float(individual_style.font_size if !has_style_preset else style_preset.font_size)
-	# extra size 0.0 at font size 12 or lower, 400.0 at font size 72 or higher
-	var extra: float = lerpf(0.0, text_edit_extra_size_horizontal, clampf((font_size - 12.0) / 60.0, 0.0, 1.0))
-	if text_edit.size.x < text_edit_auto_size_horizontal + extra:	# Resize towards right if not past size limit
-		change_size(size + Vector2(font_size * 2.0, 0.0))
-	else:	# Resize downwards
-		custom_minimum_size.y = text_edit.size.y + total_vertical_margin
+	resize_to_text_edit_size()
 
 
 func _on_text_edit_focus_entered() -> void:
