@@ -5,6 +5,8 @@ class_name SettingsDrawer extends Control
 @onready var show_priority_tool: CheckBox = %ShowPriorityTool
 @onready var priority_filter_label: Label = %PriorityFilterLabel
 @onready var priority_filter: HScrollBar = %PriorityFilter
+@onready var open_user_folder_button: Button = %OpenUserFolderButton
+@onready var open_file_location_button: Button = %OpenFileLocationButton
 @onready var toggle_drawer: Button = %ToggleDrawer
 @onready var background: Panel = %Background
 @onready var tween_show_hide: TweenShowHide = %TweenShowHide
@@ -40,6 +42,10 @@ func update_data(settings: SettingsStates) -> void:
 	show_priority_tool.toggled.emit.call_deferred(settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITY_TOOL])
 	priority_filter.set_value_no_signal(settings.priority_filter_value)
 	priority_filter.value_changed.emit.call_deferred(settings.priority_filter_value)
+
+
+func toggle_open_file_location_button(toggled_on: bool) -> void:
+	open_file_location_button.disabled = !toggled_on
 
 
 func _on_toggle_drawer_toggled(toggled_on: bool) -> void:

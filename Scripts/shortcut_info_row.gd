@@ -10,3 +10,8 @@ func set_description(text: String) -> void:
 
 func add_shortcut_label(sl: ShortcutLabel) -> void:
 	key_labels.add_child(sl)
+
+
+func erase_shortcut_labels() -> void:
+	for label in key_labels.get_children():
+		label.queue_free()

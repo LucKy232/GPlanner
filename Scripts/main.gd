@@ -265,6 +265,8 @@ func connect_signals() -> void:
 	settings_drawer.show_priorities.toggled.connect(_on_show_priorities_toggled)
 	settings_drawer.show_priority_tool.toggled.connect(_on_show_priority_tool_toggled)
 	settings_drawer.priority_filter.value_changed.connect(_on_priority_filter_value_changed)
+	settings_drawer.open_user_folder_button.pressed.connect(_on_open_user_folder_requested)
+	settings_drawer.open_file_location_button.pressed.connect(_on_open_file_location_requested)
 	
 	drawing_manager.requested_status_message.connect(_on_drawing_manager_status_message)
 	drawing_manager.added_clipboard_image.connect(_on_drawing_manager_added_clipboard_image)
@@ -373,6 +375,7 @@ func switch_main_canvas(id: int, force_load_same: bool = false) -> void:
 	canvases[cc].unassign_selected_preset_style()
 	style_settings.erase_everything()
 	style_settings.rebuild_options_and_dictionary_from_canvas(canvases[cc].style_presets)
+	settings_drawer.toggle_open_file_location_button(canvases[cc].opened_file_path != "")
 	drawing_tool_bar.change_settings(canvases[cc].drawing_settings)
 	drawing_tool_box.select(canvases[cc].drawing_settings.selected_tool)
 	drawing_tool_bar.delete_color_picker_swatches()
@@ -444,6 +447,7 @@ func new_file(add_canvas: bool, show_status: bool = true) -> int:
 		get_tree().root.title = ("GPlanner %s: New File" % [app_version])
 		status_bar.update_status_file("New File")
 	tool_box.select(Enums.Tool.SELECT)
+	settings_drawer.toggle_open_file_location_button(false)
 	if canvases[new_canvas.id].save_state.is_created:
 		settings_drawer.update_data(canvases[new_canvas.id].settings)
 	_on_tool_box_item_selected(Enums.Tool.SELECT)
@@ -525,6 +529,7 @@ func save_file(path: String) -> void:
 		canvases[cc].undo_redo.clear_history()
 		status_bar.add_status_message("Undo history cleared")
 		status_bar.update_status_file("File saved to path: %s" % path, GlobalColors.ui_green)
+		settings_drawer.toggle_open_file_location_button(true)
 		set_tab_name_and_title_from_canvas(cc)
 		print("Saved %s" % path)
 	else:
@@ -615,6 +620,7 @@ func save_opened_file_paths_and_quit(path: String) -> void:
 	save_data["WindowState"] = get_window_state_json()
 	save_data["DefaultFont"] = style_settings.get_default_font_to_json()
 	save_data["UIFont"] = style_settings.get_ui_font_to_json()
+	save_data["SwapPanZoom"] = shortcut_info.get_swap_pan_zoom_value()
 	
 	file.store_string(JSON.stringify(save_data, "\t"))
 	file.close()
@@ -655,6 +661,9 @@ func load_opened_file_paths(path: String) -> int:
 				style_settings.set_default_font_settings_from_dict(data["DefaultFont"])
 			if data.has("UIFont") and data["UIFont"].size() > 0:
 				style_settings.set_ui_font_settings_from_dict(data["UIFont"])
+			if data.has("SwapPanZoom") and bool(data["SwapPanZoom"]):
+				shortcut_info.swap_pan_and_cycle_zoom_shortcuts(true)
+				shortcut_info.set_swap_pan_zoom_checkbox_no_signal(true)
 			for f in files:
 				if files[f] != "":
 					var tab_name: String = files[f].get_file().get_slice(".", 0)	# For tab name or referring to the file in general
@@ -910,6 +919,16 @@ func change_accent_color(c: Color) -> void:
 	popup_dialog_theme.get_stylebox("embedded_unfocused_border", "AcceptDialog").border_color = c
 	popup_dialog_theme.get_stylebox("embedded_border", "Window").border_color = c
 	popup_dialog_theme.get_stylebox("embedded_unfocused_border", "Window").border_color = c
+
+
+func _on_open_user_folder_requested() -> void:
+	OS.shell_show_in_file_manager(ProjectSettings.globalize_path("user://"))
+
+
+func _on_open_file_location_requested() -> void:
+	if !canvases.has(cc) or canvases[cc].opened_file_path == "":
+		return
+	OS.shell_show_in_file_manager(canvases[cc].opened_file_path)
 
 
 func _on_tool_box_item_selected(index: Enums.Tool) -> void:
