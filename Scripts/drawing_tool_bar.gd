@@ -55,7 +55,7 @@ func _process(_delta: float) -> void:
 				pencil_size_spin_box.value -= pencil_size_spin_box.step
 			if brush_size_spin_box.visible == true:
 				brush_size_spin_box.value -= brush_size_spin_box.step
-		if Input.is_action_just_pressed("show_color_picker"):
+		if Input.is_action_just_pressed("show_color_picker", true):
 			color_picker_button.get_popup().show()
 		if Input.is_action_pressed("increase_pressure", true) and input_repeat_timer.is_stopped():
 			input_repeat_timer.start(input_repeat_time * 2.0 * input_multiplier)

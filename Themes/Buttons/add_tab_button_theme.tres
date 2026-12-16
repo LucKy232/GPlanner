@@ -1,15 +1,28 @@
 [gd_resource type="Theme" format=3 uid="uid://bwt62i0oqfpsn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jvnna"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.2901961, 0.2901961, 0.2901961, 1)
 border_width_top = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oyb3p"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
 bg_color = Color(0.42, 0.42, 0.42, 0.215686)
 border_width_top = 2
 border_color = Color(1, 1, 1, 0.784314)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2ebs2"]
-bg_color = Color(0.6, 0.6, 0.6, 0.490196)
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.32156864, 0.32156864, 0.32156864, 0.49019608)
 border_width_top = 2
 
 [resource]

@@ -180,8 +180,6 @@ func _input(event: InputEvent) -> void:
 			toggle_title(!list_title.visible)
 		if list_title.visible and event.is_action_pressed("edit_list_title", false, true):
 			list_title.grab_focus()
-		if event.is_action_pressed("ui_copy"):
-			copy_list_text_to_clipboard()
 	
 	if entries.size() == 0:
 		return
@@ -194,8 +192,6 @@ func _input(event: InputEvent) -> void:
 	
 	if !is_editing_text(false):	# Not editing an entry
 		return
-	if event.is_action_pressed("erase_selected_list_entry", false, true):
-		_on_erase_button_pressed()
 	if event.is_action_pressed("move_list_entry_up", true, true):
 		if last_edited_order_id >= entries_order.size() - 1:
 			return
@@ -466,7 +462,7 @@ func remove_text_entry(entry: ListTextEntry, delete_from_memory: bool) -> void:
 	if entries_order.has(entry.id):
 		entries_order.erase(entry.id)
 	# Select next entry that is in this spot
-	if entries.size() > 0 and entry.order_id < entries.size() - 1:
+	if entries.size() > 0 and entry.order_id <= entries.size() - 1:
 		last_edited_order_id = entry.order_id		# Keep same order position (should do nothing)
 	elif last_edited_order_id > entries.size() - 1:
 		last_edited_order_id = entries.size() - 1	# Select last
@@ -486,6 +482,14 @@ func remove_text_entry(entry: ListTextEntry, delete_from_memory: bool) -> void:
 
 func remove_entry_by_id(entry_id: int) -> void:
 	var entry: ListTextEntry = entries[entry_id]
+	remove_text_entry(entry, true)
+
+
+func remove_currently_selected_entry() -> void:
+	if !entries.has(last_edited_entry_id):
+		return
+	var entry: ListTextEntry = entries[last_edited_entry_id]
+	entry_removed.emit(id, entry.id, {entry.order_id : entry.to_json()})
 	remove_text_entry(entry, true)
 
 
@@ -877,11 +881,7 @@ func _on_toggle_title_button_toggled(toggled_on: bool) -> void:
 
 
 func _on_erase_button_pressed() -> void:
-	if !entries.has(last_edited_entry_id):
-		return
-	var entry: ListTextEntry = entries[last_edited_entry_id]
-	entry_removed.emit(id, entry.id, {entry.order_id : entry.to_json()})
-	remove_text_entry(entry, true)
+	remove_currently_selected_entry()
 
 
 func _on_list_title_gui_input(event: InputEvent) -> void:

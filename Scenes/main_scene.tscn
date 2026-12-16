@@ -37,9 +37,9 @@
 [ext_resource type="Texture2D" uid="uid://dojsm17sk75ju" path="res://Icons/eraser.svg" id="19_yb0ja"]
 [ext_resource type="PackedScene" uid="uid://beylfa265iu7e" path="res://Scenes/drawing_tool_bar.tscn" id="22_s8qe6"]
 [ext_resource type="Texture2D" uid="uid://bq8p1ptkssix3" path="res://Icons/move_arrows.svg" id="23_viu5a"]
-[ext_resource type="Theme" uid="uid://wy7rn1htyv6b" path="res://Themes/file_tab_bar_theme.tres" id="33_mplvr"]
 [ext_resource type="Theme" uid="uid://bwt62i0oqfpsn" path="res://Themes/Buttons/add_tab_button_theme.tres" id="33_rpyod"]
 [ext_resource type="PackedScene" uid="uid://begu7vc6nvcaj" path="res://Scenes/shortcut_info.tscn" id="35_m0uwk"]
+[ext_resource type="Theme" uid="uid://cw8atuqgsg4w0" path="res://Themes/scroll_container_theme.tres" id="38_m0uwk"]
 
 [sub_resource type="Theme" id="Theme_6l7je"]
 MarginContainer/constants/margin_bottom = 38
@@ -47,8 +47,9 @@ MarginContainer/constants/margin_left = 20
 MarginContainer/constants/margin_right = 20
 MarginContainer/constants/margin_top = 20
 
-[sub_resource type="Theme" id="Theme_2ebs2"]
-HBoxContainer/constants/separation = 0
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m0uwk"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mffef"]
 
 [node name="MainScene" type="Control" unique_id=22829035]
 light_mask = 3
@@ -328,39 +329,44 @@ status_labels = {
 unique_name_in_owner = true
 light_mask = 2
 visibility_layer = 2
+z_index = 5
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -31.0
+offset_top = -39.0
 grow_horizontal = 2
 grow_vertical = 0
-pivot_offset = Vector2(0, 31)
+theme = ExtResource("38_m0uwk")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_m0uwk")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_mffef")
 scroll_horizontal_custom_step = 300.0
 vertical_scroll_mode = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="BottomBar" unique_id=700040989]
-z_index = 5
+[node name="FileTabHBox" type="HBoxContainer" parent="BottomBar" unique_id=700040989]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
-mouse_filter = 0
-theme = SubResource("Theme_2ebs2")
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, 11)
+offset_transform_visual_only = false
+theme_override_constants/separation = 1
 
-[node name="FileTabBar" type="TabBar" parent="BottomBar/HBoxContainer" unique_id=1443600498]
+[node name="FileTabBar" type="TabBar" parent="BottomBar/FileTabHBox" unique_id=1443600498]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 8
+mouse_filter = 1
 mouse_force_pass_scroll_events = false
 mouse_default_cursor_shape = 2
-theme = ExtResource("33_mplvr")
 clip_tabs = false
 close_with_middle_mouse = false
 tab_close_display_policy = 1
 max_tab_width = 300
 
-[node name="AddFileButton" type="Button" parent="BottomBar/HBoxContainer" unique_id=1068000998]
-custom_minimum_size = Vector2(0, 31)
+[node name="AddFileButton" type="Button" parent="BottomBar/FileTabHBox" unique_id=1068000998]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
@@ -450,9 +456,10 @@ one_shot = true
 [connection signal="pressed" from="MarginContainer/FileButtons/SaveButton" to="." method="_on_save_button_pressed"]
 [connection signal="pressed" from="MarginContainer/FileButtons/SaveAsButton" to="." method="_on_save_as_button_pressed"]
 [connection signal="pressed" from="MarginContainer/FileButtons/LoadButton" to="." method="_on_load_button_pressed"]
-[connection signal="tab_changed" from="BottomBar/HBoxContainer/FileTabBar" to="." method="_on_file_tab_bar_tab_changed"]
-[connection signal="tab_close_pressed" from="BottomBar/HBoxContainer/FileTabBar" to="." method="_on_file_tab_bar_tab_close_pressed"]
-[connection signal="pressed" from="BottomBar/HBoxContainer/AddFileButton" to="." method="_on_add_file_button_pressed"]
+[connection signal="active_tab_rearranged" from="BottomBar/FileTabHBox/FileTabBar" to="." method="_on_file_tab_bar_active_tab_rearranged"]
+[connection signal="tab_changed" from="BottomBar/FileTabHBox/FileTabBar" to="." method="_on_file_tab_bar_tab_changed"]
+[connection signal="tab_close_pressed" from="BottomBar/FileTabHBox/FileTabBar" to="." method="_on_file_tab_bar_tab_close_pressed"]
+[connection signal="pressed" from="BottomBar/FileTabHBox/AddFileButton" to="." method="_on_add_file_button_pressed"]
 [connection signal="canceled" from="FileDialogSave" to="." method="_on_file_dialog_save_canceled"]
 [connection signal="file_selected" from="FileDialogSave" to="." method="_on_file_dialog_save_file_selected"]
 [connection signal="file_selected" from="FileDialogLoad" to="." method="_on_file_dialog_load_file_selected"]

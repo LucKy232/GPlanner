@@ -521,8 +521,11 @@ func set_accent_color(c: Color) -> void:
 	settings_panel.theme.get_stylebox("panel", "PanelContainer").border_color = c
 	div_theme.get_stylebox("panel", "Panel").color = Color(c.r, c.g, c.b, 0.7)
 	scroll_container.theme.get_stylebox("grabber", "VScrollBar").bg_color = c
+	scroll_container.theme.get_stylebox("grabber", "HScrollBar").bg_color = c
 	scroll_container.theme.get_stylebox("grabber_highlight", "VScrollBar").bg_color = c.lightened(0.15)
+	scroll_container.theme.get_stylebox("grabber_highlight", "HScrollBar").bg_color = c.lightened(0.15)
 	scroll_container.theme.get_stylebox("grabber_pressed", "VScrollBar").bg_color = c.lightened(0.30)
+	scroll_container.theme.get_stylebox("grabber_pressed", "HScrollBar").bg_color = c.lightened(0.30)
 
 
 func get_color_picker_background_panel(button: ColorPickerButton) -> Panel:

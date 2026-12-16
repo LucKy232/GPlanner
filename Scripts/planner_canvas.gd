@@ -70,6 +70,8 @@ func _init() -> void:
 
 
 func _process(_delta: float) -> void:
+	if !visible:
+		return
 	if !Input.is_key_pressed(KEY_CTRL) and is_adding_elements:
 		is_adding_elements = false
 		done_adding_elements.emit()
@@ -77,6 +79,26 @@ func _process(_delta: float) -> void:
 		drawing_settings.toggle_draw_straight(true)
 	if Input.is_action_just_released("draw_straight"):
 		drawing_settings.toggle_draw_straight(false)
+	if selected_control and selected_control is CanvasElement:
+		if Input.is_action_just_pressed("ui_copy", true) and selected_control is ObjectList:
+			selected_control.copy_list_text_to_clipboard()
+		if Input.is_action_just_pressed("erase_selected", true):
+			if selected_control is TextElement:
+				remove_element(selected_control.id)
+			if selected_control is ObjectList:
+				if selected_control.is_editing_text(false):
+					selected_control.remove_currently_selected_entry()
+				else:
+					remove_element(selected_control.id)
+		for i in range(1, 6):
+			if Input.is_action_just_pressed("assign_priority_%d" % [i], true):
+				var new_priority: Enums.Priority = (i-1) as Enums.Priority	# Enum goes from 0 to 4
+				if selected_control is TextElement:
+					selected_control.set_priority_color(priority_colors[new_priority])
+					selected_control.emit_changed_priority(new_priority)
+				# If is editing an entry
+				if selected_control is ObjectList and selected_control.is_editing_text(false):
+					selected_control.signal_active_entry_priority(new_priority)
 
 
 func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
@@ -444,6 +466,8 @@ func remove_element(elem_id: int, add_undo_redo: bool = true) -> void:
 	if !elements.has(elem_id):
 		push_error("Element ID %d doesn't exist!" % [elem_id])
 		return
+	canvas_changed()
+	select_element(-1)
 	var element_data: Dictionary = {elem_id: elements[elem_id].to_json()}
 	if lists.has(elem_id):
 		if add_undo_redo:
@@ -463,8 +487,6 @@ func remove_element(elem_id: int, add_undo_redo: bool = true) -> void:
 			undo_redo.add_do_method(remove_connections_from_element.bind(elem_id, false))
 			undo_redo.commit_action(false)
 		text_elements.erase(elem_id)
-	canvas_changed()
-	select_element(-1)
 	remove_connections_from_element(elem_id, false)
 	elements[elem_id].queue_free()
 	if elements.has(elem_id):

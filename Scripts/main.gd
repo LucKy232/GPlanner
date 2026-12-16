@@ -19,6 +19,7 @@ extends Control
 @onready var close_tab_confirmation: AcceptDialog = %CloseTabConfirmation
 @onready var exit_tab_confirmation: AcceptDialog = %ExitTabConfirmation
 @onready var bottom_bar: ScrollContainer = %BottomBar
+@onready var file_tab_h_box: HBoxContainer = %FileTabHBox
 @onready var file_tab_bar: TabBar = %FileTabBar
 @onready var drawing_manager: DrawingManager = %DrawingManager
 @onready var input_repeat_timer: Timer = %InputRepeatTimer
@@ -109,6 +110,14 @@ func _ready() -> void:
 	if canvases.size() == 0:
 		_on_add_file_button_pressed()
 	post_load_select_active_canvas(active_id)
+	position_tab_bar_scroll()
+
+
+func position_tab_bar_scroll() -> void:
+	bottom_bar.get_h_scroll_bar().set_deferred("custom_minimum_size", Vector2(0.0, 8.0))
+	bottom_bar.get_h_scroll_bar().offset_transform_enabled = true
+	bottom_bar.get_h_scroll_bar().offset_transform_visual_only = false
+	bottom_bar.get_h_scroll_bar().offset_transform_position = Vector2(0.0, -28.0)
 
 
 func auto_scale_ui() -> void:
@@ -189,17 +198,10 @@ func _process(_delta):
 			get_selected_control().enter_text_edit()
 	if Input.is_action_pressed("ui_undo", true) and input_enabled and (input_repeat_timer.is_stopped() or first_input_repeat):
 		if canvases.has(cc) and canvases[cc].undo_redo.has_undo():
-			status_bar.add_status_message("Undo: %s" % [canvases[cc].undo_redo.get_current_action_name().split("|")[0]])
-			canvases[cc].undo_redo.undo()
-			input_repeat_timer.start(0.5 if first_input_repeat else 0.1)
-			first_input_repeat = false
+			undo_action(canvases[cc].undo_redo)
 	if Input.is_action_pressed("ui_redo", true) and input_enabled and (input_repeat_timer.is_stopped() or first_input_repeat):
 		if canvases.has(cc) and canvases[cc].undo_redo.has_redo():
-			var last_action_id: int = canvases[cc].undo_redo.get_current_action() + 1
-			status_bar.add_status_message("Redo: %s" % canvases[cc].undo_redo.get_action_name(last_action_id).split("|")[0])
-			canvases[cc].undo_redo.redo()
-			input_repeat_timer.start(0.5 if first_input_repeat else 0.1)
-			first_input_repeat = false
+			redo_action(canvases[cc].undo_redo)
 	if Input.is_action_just_released("ui_undo") or Input.is_action_just_released("ui_redo"):
 		first_input_repeat = true
 	
@@ -224,25 +226,25 @@ func _process(_delta):
 			_on_drawing_tool_box_item_selected(Enums.DrawingTool.MOVE)
 	
 	if canvases[cc].settings.app_mode == Enums.AppMode.PLANNING:
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.SELECT]) and !Input.is_key_pressed(KEY_CTRL):
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.SELECT], true):
 			tool_box.select(Enums.Tool.SELECT)
 			_on_tool_box_item_selected(Enums.Tool.SELECT)
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_TEXT_ELEMENT]) and !Input.is_key_pressed(KEY_CTRL):
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_TEXT_ELEMENT], true):
 			tool_box.select(Enums.Tool.ADD_TEXT_ELEMENT)
 			_on_tool_box_item_selected(Enums.Tool.ADD_TEXT_ELEMENT)
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_LIST]) and !Input.is_key_pressed(KEY_CTRL):
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_LIST], true):
 			tool_box.select(Enums.Tool.ADD_LIST)
 			_on_tool_box_item_selected(Enums.Tool.ADD_LIST)
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.REMOVE_ELEMENT]) and !Input.is_key_pressed(KEY_CTRL):
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.REMOVE_ELEMENT], true):
 			tool_box.select(Enums.Tool.REMOVE_ELEMENT)
 			_on_tool_box_item_selected(Enums.Tool.REMOVE_ELEMENT)
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.STYLE_SETTINGS]) and !Input.is_key_pressed(KEY_CTRL):
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.STYLE_SETTINGS], true):
 			tool_box.select(Enums.Tool.STYLE_SETTINGS)
 			_on_tool_box_item_selected(Enums.Tool.STYLE_SETTINGS)
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_CONNECTION]) and !Input.is_key_pressed(KEY_CTRL):
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_CONNECTION], true):
 			tool_box.select(Enums.Tool.ADD_CONNECTION)
 			_on_tool_box_item_selected(Enums.Tool.ADD_CONNECTION)
-		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.REMOVE_CONNECTIONS]) and !Input.is_key_pressed(KEY_CTRL):
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.REMOVE_CONNECTIONS], true):
 			tool_box.select(Enums.Tool.REMOVE_CONNECTIONS)
 			_on_tool_box_item_selected(Enums.Tool.REMOVE_CONNECTIONS)
 
@@ -254,10 +256,6 @@ func _notification(what):
 		exiting_app = true
 		confirmation_tab_save(0)
 		#get_tree().quit() # Default behavior
-
-
-func toggle_shortcut_info_panel() -> void:
-	shortcut_info.visible = !shortcut_info.visible
 
 
 func connect_signals() -> void:
@@ -348,6 +346,40 @@ func get_selected_control() -> Control:
 
 func selected_control_exists() -> bool:
 	return canvases.has(cc) and canvases[cc].selected_control
+
+
+func undo_action(undo_redo: UndoRedo) -> void:
+	var action_name: String = undo_redo.get_current_action_name().split("|")[0]
+	# Skip over Select & Deselect Elements
+	while action_name == "Selected" or action_name == "Deselected":
+		undo_redo.undo()
+		if !undo_redo.has_undo():
+			return
+		action_name = undo_redo.get_current_action_name().split("|")[0]
+	undo_redo.undo()
+	status_bar.add_status_message("Undo: %s" % [action_name])
+	input_repeat_timer.start(0.5 if first_input_repeat else 0.1)
+	first_input_repeat = false
+
+
+func redo_action(undo_redo: UndoRedo) -> void:
+	var last_action_id: int = undo_redo.get_current_action() + 1
+	var action_name: String = undo_redo.get_action_name(last_action_id).split("|")[0]
+	# Skip over Select & Deselect Elements
+	while action_name == "Selected" or action_name == "Deselected":
+		undo_redo.redo()
+		if !undo_redo.has_redo():
+			return
+		last_action_id = undo_redo.get_current_action() + 1
+		action_name = undo_redo.get_action_name(last_action_id).split("|")[0]
+	undo_redo.redo()
+	status_bar.add_status_message("Redo: %s" % action_name)
+	input_repeat_timer.start(0.5 if first_input_repeat else 0.1)
+	first_input_repeat = false
+
+
+func toggle_shortcut_info_panel() -> void:
+	shortcut_info.visible = !shortcut_info.visible
 
 
 func switch_main_canvas(id: int, force_load_same: bool = false) -> void:
@@ -919,6 +951,9 @@ func change_accent_color(c: Color) -> void:
 	popup_dialog_theme.get_stylebox("embedded_unfocused_border", "AcceptDialog").border_color = c
 	popup_dialog_theme.get_stylebox("embedded_border", "Window").border_color = c
 	popup_dialog_theme.get_stylebox("embedded_unfocused_border", "Window").border_color = c
+	bottom_bar.theme.get_stylebox("grabber", "HScrollBar").bg_color = c
+	bottom_bar.theme.get_stylebox("grabber_highlight", "HScrollBar").bg_color = c.lightened(0.15)
+	bottom_bar.theme.get_stylebox("grabber_pressed", "HScrollBar").bg_color = c.lightened(0.30)
 
 
 func _on_open_user_folder_requested() -> void:
@@ -1449,3 +1484,8 @@ func _on_drawing_manager_added_clipboard_image() -> void:
 func _on_drawing_manager_clipboard_images_changed() -> void:
 	if canvases.has(cc):
 		canvases[cc].canvas_changed()
+
+
+func _on_file_tab_bar_active_tab_rearranged(idx_to: int) -> void:
+	# TODO
+	pass # Replace with function body.

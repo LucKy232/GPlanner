@@ -3,6 +3,7 @@ class_name SettingsDrawer extends Control
 @onready var show_shortcut_info_button: Button = %ShowShortcutInfoButton
 @onready var show_priorities: CheckBox = %ShowPriorities
 @onready var show_priority_tool: CheckBox = %ShowPriorityTool
+@onready var priority_filter_container: PanelContainer = %PriorityFilterContainer
 @onready var priority_filter_label: Label = %PriorityFilterLabel
 @onready var priority_filter: HScrollBar = %PriorityFilter
 @onready var open_user_folder_button: Button = %OpenUserFolderButton
@@ -10,6 +11,7 @@ class_name SettingsDrawer extends Control
 @onready var toggle_drawer: Button = %ToggleDrawer
 @onready var background: Panel = %Background
 @onready var tween_show_hide: TweenShowHide = %TweenShowHide
+@onready var scroll: ScrollContainer = %Scroll
 
 @export var priority_filter_text: Array[String]
 @export var icon_hidden: CompressedTexture2D
@@ -21,12 +23,13 @@ var checkboxes: Array[CheckBox] = []
 func _ready() -> void:
 	toggle_drawer.set_pressed_no_signal(true)
 	_on_toggle_drawer_toggled(true)
+	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(8.0, 0.0)
+	scroll.get_v_scroll_bar().mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	checkboxes = [show_priorities, show_priority_tool]
 
 
 func set_accent_color(c: Color) -> void:
 	background.theme.get_stylebox("panel", "Panel").border_color = c
-	priority_filter.theme.get_stylebox("scroll", "HScrollBar").border_color = c
 	toggle_drawer.theme.get_stylebox("disabled", "Button").border_color = c
 	toggle_drawer.theme.get_stylebox("hover", "Button").border_color = c
 	toggle_drawer.theme.get_stylebox("normal", "Button").border_color = c
@@ -58,8 +61,7 @@ func _on_toggle_drawer_toggled(toggled_on: bool) -> void:
 
 func _on_show_priorities_toggled(toggled_on: bool) -> void:
 	show_priority_tool.visible = toggled_on
-	priority_filter_label.visible = toggled_on
-	priority_filter.visible = toggled_on
+	priority_filter_container.visible = toggled_on
 
 
 func _on_priority_filter_value_changed(value: float) -> void:
