@@ -349,7 +349,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
 offset_transform_enabled = true
-offset_transform_position = Vector2(0, 11)
+offset_transform_position = Vector2(0, 12)
 offset_transform_visual_only = false
 theme_override_constants/separation = 1
 

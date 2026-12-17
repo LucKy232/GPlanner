@@ -261,6 +261,8 @@ func check_font_name_exists(font_name: String) -> void:
 
 func toggle_visible(toggled_on: bool):
 	settings_panel.visible = toggled_on
+	if !toggled_on:
+		font_settings_panel.visible = false
 
 
 func is_panel_visible() -> bool:

@@ -118,7 +118,7 @@ func position_tab_bar_scroll() -> void:
 	bottom_bar.get_h_scroll_bar().set_deferred("custom_minimum_size", Vector2(0.0, 8.0))
 	bottom_bar.get_h_scroll_bar().offset_transform_enabled = true
 	bottom_bar.get_h_scroll_bar().offset_transform_visual_only = false
-	bottom_bar.get_h_scroll_bar().offset_transform_position = Vector2(0.0, -28.0)
+	bottom_bar.get_h_scroll_bar().offset_transform_position = Vector2(0.0, -27.0)
 
 
 func auto_scale_ui() -> void:
