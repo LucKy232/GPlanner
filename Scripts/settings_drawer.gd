@@ -3,6 +3,8 @@ class_name SettingsDrawer extends Control
 @onready var show_shortcut_info_button: Button = %ShowShortcutInfoButton
 @onready var show_priorities: CheckBox = %ShowPriorities
 @onready var show_priority_tool: CheckBox = %ShowPriorityTool
+@onready var show_performance_info: CheckBox = %ShowPerformanceInfo
+@onready var performance_info_label: Label = %PerformanceInfoLabel
 @onready var priority_filter_container: PanelContainer = %PriorityFilterContainer
 @onready var priority_filter_label: Label = %PriorityFilterLabel
 @onready var priority_filter: HScrollBar = %PriorityFilter
@@ -26,6 +28,10 @@ func _ready() -> void:
 	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(8.0, 0.0)
 	scroll.get_v_scroll_bar().mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	checkboxes = [show_priorities, show_priority_tool]
+
+
+func set_performance_info_text(text: String) -> void:
+	performance_info_label.text = text
 
 
 func set_accent_color(c: Color) -> void:
@@ -66,3 +72,7 @@ func _on_show_priorities_toggled(toggled_on: bool) -> void:
 
 func _on_priority_filter_value_changed(value: float) -> void:
 	priority_filter_label.text = ("Priority: %s" % priority_filter_text[int(value)])
+
+
+func _on_show_performance_info_toggled(toggled_on: bool) -> void:
+	performance_info_label.visible = toggled_on

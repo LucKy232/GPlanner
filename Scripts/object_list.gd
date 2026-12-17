@@ -273,7 +273,7 @@ func move_entry_up_or_down(up: bool) -> void:
 
 func copy_list_text_to_clipboard() -> void:
 	var clip_text: String = (list_title.text)
-	for entry_id in entries:
+	for entry_id in entries_order:
 		clip_text += ("\n- %s" % [entries[entry_id].get_text()])
 	DisplayServer.clipboard_set(clip_text)
 	copied_to_clipboard.emit()

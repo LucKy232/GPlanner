@@ -63,9 +63,9 @@ func _process(_delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if clipboard_image_load_tasks.size() > 0:
-			printerr("%d clipboard image load tasks still remaining!" % clipboard_image_load_tasks.size())
+			push_error("%d clipboard image load tasks still remaining!" % clipboard_image_load_tasks.size())
 		if image_load_tasks.size() > 0:
-			printerr("%d image load tasks still remaining!" % image_load_tasks.size())
+			push_error("%d image load tasks still remaining!" % image_load_tasks.size())
 
 
 # Update the shader brush texture from the brush_sub_viewport to accumulate shader contributions

@@ -21,6 +21,11 @@ func update_status_file(new_text: String, bg_color := Color(0.6, 0.6, 0.6, 0.45)
 	status_label_file.move_to_front()
 
 
+func update_status_file_stay_visible(new_text: String, bg_color := Color(0.6, 0.6, 0.6, 0.45)) -> void:
+	status_label_file.show_message_stay_visible(new_text, bg_color)
+	status_label_file.move_to_front()
+
+
 func add_status_message(new_text: String, bg_color := Color(0.6, 0.6, 0.6, 0.45)) -> void:
 	var id: int = inactive.pop_back() if inactive.size() > 0 else active.pop_front()
 	active.append(id)

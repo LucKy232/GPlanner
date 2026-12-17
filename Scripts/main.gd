@@ -56,9 +56,10 @@ var tool_keybinds: Dictionary[int, String] = {}
 var is_saving_images: bool = false
 var app_version: String = ""
 var canvases: Dictionary[int, PlannerCanvas]
-var tab_to_canvas: Dictionary[int, int]		## KEY tab ID, VALUE PlannerCanvas ID 
+var tab_to_canvas: Dictionary[int, int]		## KEY tab ID, VALUE PlannerCanvas ID
 var cc: int = -1		## Current Canvas ID
 var max_canvas_id: int = 0
+var last_tab_before_exit: int = -1
 var show_load_dialog: bool = false
 var close_this_tab: bool = false
 var exiting_app: bool = false
@@ -182,6 +183,14 @@ func init_style_settings() -> void:
 
 
 func _process(_delta):
+	if settings_drawer.performance_info_label.visible:
+		settings_drawer.set_performance_info_text("FPS: %d   Files: %d   RAM: %.0fMB   VRAM: %.0fMB   Nodes: %d" % [
+			Performance.get_monitor(Performance.TIME_FPS),
+			count_loaded_files(),
+			Formatter.bytes_to_megabytes(Performance.get_monitor(Performance.MEMORY_STATIC)),
+			Formatter.bytes_to_megabytes(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)),
+			Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+			])
 	var input_enabled: bool = !disable_input()
 	if use_mouse_cursor_big_brush():
 		cursor_big_brush.position = get_local_mouse_position() - cursor_big_brush.size * 0.5
@@ -254,6 +263,7 @@ func _notification(what):
 		if is_saving_images:
 			return
 		exiting_app = true
+		last_tab_before_exit = find_tab_index(cc) if (canvases.has(cc) and canvases[cc].opened_file_path != "") else 0
 		confirmation_tab_save(0)
 		#get_tree().quit() # Default behavior
 
@@ -335,6 +345,14 @@ func toggle_borderless_window() -> void:
 	elif get_window().mode == Window.MODE_FULLSCREEN:
 		get_window().mode = last_window_mode
 		get_window().borderless = false
+
+
+func count_loaded_files() -> int:
+	var count: int = 0
+	for c_id in canvases:
+		if canvases[c_id].save_state.is_loaded:
+			count += 1
+	return count
 
 
 func get_selected_control() -> Control:
@@ -451,6 +469,7 @@ func new_file(add_canvas: bool, show_status: bool = true) -> int:
 		style_settings.move_to_front()
 		settings_drawer.move_to_front()
 		bottom_bar.move_to_front()
+		status_bar.move_to_front()
 		new_canvas.id = max_canvas_id
 		max_canvas_id += 1
 		canvases[new_canvas.id] = new_canvas
@@ -536,8 +555,8 @@ func save_file(path: String) -> void:
 	var save_data: Dictionary
 	if file == null:
 		var error = error_string(FileAccess.get_open_error())
-		printerr("FileAcces error: %s", error)
-		status_bar.update_status_file("Error %s when saving file to path: %s" % [error, path], GlobalColors.ui_red)
+		push_error("FileAcces error: %s", error)
+		status_bar.update_status_file_stay_visible("Error %s when saving file to path: %s" % [error, path], GlobalColors.ui_red)
 		return
 	
 	save_data = {
@@ -565,7 +584,7 @@ func save_file(path: String) -> void:
 		set_tab_name_and_title_from_canvas(cc)
 		print("Saved %s" % path)
 	else:
-		status_bar.update_status_file("Error when saving file to path: %s" % path, GlobalColors.ui_red)
+		status_bar.update_status_file_stay_visible("Error when saving file to path: %s" % path, GlobalColors.ui_red)
 	file.close()
 
 
@@ -579,7 +598,9 @@ func load_file(path: String, app_startup: bool = false) -> void:
 			push_error("FileAcces open error: ", FileAccess.get_open_error())
 			return
 	else:
-		push_error("File doesn't exist @ main.gd:load_file()")
+		push_error("File doesn't exist: %s" % [path])
+		status_bar.update_status_file_stay_visible("File not found: %s" % [path], GlobalColors.ui_red)
+		set_current_tab_title("New File", "New File", "")
 		return
 	
 	var content = file.get_as_text()
@@ -587,8 +608,8 @@ func load_file(path: String, app_startup: bool = false) -> void:
 	var data = JSON.parse_string(content)
 	
 	if data == null:
-		status_bar.update_status_file("Can't load file / Can't parse JSON string: %s" % path, GlobalColors.ui_red)
-		printerr("Can't parse JSON string @ main.gd:load_file()")
+		status_bar.update_status_file_stay_visible("Can't load file / Can't parse JSON string: %s" % path, GlobalColors.ui_red)
+		push_error("Can't parse JSON string @ main.gd:load_file()")
 		return
 	
 	if data.has("State"):
@@ -620,6 +641,12 @@ func load_file(path: String, app_startup: bool = false) -> void:
 			drawing_manager.change_active_canvas_drawing_group(cc)
 		else:
 			drawing_tool_bar.add_color_picker_swatches_from_array(canvases[cc].swatches)
+	if data.has("AppVersion"):
+		var file_version: String = data["AppVersion"]
+		if file_version != app_version:
+			compare_app_versions(file_version)
+	else:
+		compare_app_versions("")
 	
 	status_bar.update_status_file("File loaded: %s" % path, GlobalColors.ui_green)
 	canvases[cc].canvas_changed(true)
@@ -633,57 +660,51 @@ func load_file(path: String, app_startup: bool = false) -> void:
 	_on_canvas_changed_zoom()
 
 
-# NOTE Also saves window state + Default & UI fonts, will eventually save more global settings (independent of files) and get renamed
+# NOTE Also saves window state + Default & UI fonts + Swap Pan & Zoom keybinds
+# Will eventually save more global settings (independent of files) and get renamed
 func save_opened_file_paths_and_quit(path: String) -> void:
 	var file = FileAccess.open("user://" + path, FileAccess.WRITE)
 	var save_data: Dictionary
 	var opened_files: Dictionary
 	if file == null:
-		printerr("FileAcces open error: ", FileAccess.get_open_error())
+		push_error("FileAcces open error: ", FileAccess.get_open_error())
 		return
-	for c_id in canvases:
+	# Save opened file paths in tab order, when re-opened canvases will inherit their tab IDs
+	for tab_id in tab_to_canvas:
+		var c_id: int = tab_to_canvas[tab_id]
 		if canvases[c_id].opened_file_path != "":
-			opened_files[c_id] = canvases[c_id].opened_file_path
-			print("Saving canvas %d file location: %s" % [c_id, canvases[c_id].opened_file_path])
+			opened_files[tab_id] = canvases[c_id].opened_file_path
+			print("Saving tab %d canvas %d file location: %s" % [tab_id, c_id, canvases[c_id].opened_file_path])
 	save_data["OpenedFiles"] = opened_files
 	# Canvas IDs will change at startup, aren't consistent between sessions because they aren't saved
-	# Tabs will be in the range [0 ~ tabs-1] and so will canvas IDs corresponding 1:1 with tabs (until a tab gets closed, but tab_to_canvas dictionary will be accurate)
-	save_data["CurrentID"] = find_valid_tab()
+	# Tabs will be in the range [0 ~ tabs-1] and so will canvas IDs corresponding 1:1 with tabs (until a tab gets closed or moved, but tab_to_canvas dictionary will be accurate)
+	save_data["CurrentID"] = last_tab_before_exit
 	save_data["WindowState"] = get_window_state_json()
 	save_data["DefaultFont"] = style_settings.get_default_font_to_json()
 	save_data["UIFont"] = style_settings.get_ui_font_to_json()
 	save_data["SwapPanZoom"] = shortcut_info.get_swap_pan_zoom_value()
-	
 	file.store_string(JSON.stringify(save_data, "\t"))
 	file.close()
 	get_tree().quit()
-
-
-# Checks if tab selected at exit is not a saved file
-# Now returning first tab - will always be valid, can select last valid tab instead
-func find_valid_tab() -> int:
-	if canvases[tab_to_canvas[file_tab_bar.current_tab]].opened_file_path != "":
-		return file_tab_bar.current_tab
-	return 0
 
 
 func load_opened_file_paths(path: String) -> int:
 	if FileAccess.file_exists("user://" + path):
 		var file = FileAccess.open("user://" + path, FileAccess.READ)
 		if file == null:
-			printerr("FileAcces open error: ", FileAccess.get_open_error())
+			push_error("FileAcces open error: ", FileAccess.get_open_error())
 			return 0
 		
 		var content = file.get_as_text()
 		file.close()
 		var data = JSON.parse_string(content)
 		if data == null:
-			status_bar.update_status_file("Can't load file / Can't parse JSON string: %s" % path, GlobalColors.ui_red)
-			printerr("Can't parse JSON string @ main.gd:load_file()")
+			status_bar.update_status_file_stay_visible("Can't load file / Can't parse JSON string: %s" % path, GlobalColors.ui_red)
+			push_error("Can't parse JSON string @ main.gd:load_file()")
 			return 0
 		else:
 			if !data.has("OpenedFiles"):
-				printerr("No files found!")
+				push_error("No files found!")
 				return 0
 			var files = data["OpenedFiles"]
 			var current = int(data["CurrentID"])
@@ -731,7 +752,7 @@ func post_load_select_active_canvas(canvas_id: int) -> void:
 			_on_toggle_mode_toggled(false)
 			toggle_mode_button.set_pressed_no_signal(false)
 	else:	# Select last tab (if any exist, it will be valid)
-		printerr("Tab indicated at startup doesn't exist / have a planner canvas file corresponding to it.")
+		push_error("Tab indicated at startup doesn't exist / have a planner canvas file corresponding to it.")
 		file_tab_bar.current_tab = file_tab_bar.tab_count - 1
 
 
@@ -798,7 +819,7 @@ func confirmation_tab_save(tab: int) -> void:
 			save_opened_file_paths_and_quit(opened_files_file_name)
 		return
 	if !tab_to_canvas.has(tab):
-		printerr("Tab not found in main.gd:confirmation_tab_save() %d" % tab)
+		push_error("Tab %d not found!" % [tab])
 		return
 	if canvases[tab_to_canvas[tab]].has_changes():
 		file_tab_bar.current_tab = tab		# Also calls switch_main_canvas()
@@ -956,6 +977,31 @@ func change_accent_color(c: Color) -> void:
 	bottom_bar.theme.get_stylebox("grabber_pressed", "HScrollBar").bg_color = c.lightened(0.30)
 
 
+func find_tab_index(canvas_idx: int) -> int:
+	for tab_idx in tab_to_canvas:
+		if tab_to_canvas[tab_idx] == canvas_idx:
+			return tab_idx
+	push_error("Canvas ID not found in tab_to_canvas!")
+	return 0
+
+
+func move_tab_to_index(from: int, to: int) -> void:
+	# Swap higher with lower until reaching target
+	if to < from:
+		for i in range(from, to, -1):
+			var canvas_id1: int = tab_to_canvas[i]
+			var canvas_id2: int = tab_to_canvas[i-1]
+			tab_to_canvas[i] = canvas_id2
+			tab_to_canvas[i-1] = canvas_id1
+	# Swap lower with higher until reaching target
+	if to > from:
+		for i in range(from, to):
+			var canvas_id1: int = tab_to_canvas[i]
+			var canvas_id2: int = tab_to_canvas[i+1]
+			tab_to_canvas[i] = canvas_id2
+			tab_to_canvas[i+1] = canvas_id1
+
+
 func _on_open_user_folder_requested() -> void:
 	OS.shell_show_in_file_manager(ProjectSettings.globalize_path("user://"))
 
@@ -979,6 +1025,42 @@ func _on_tool_box_item_selected(index: Enums.Tool) -> void:
 		style_settings.toggle_visible(true)
 	elif index != Enums.Tool.STYLE_SETTINGS and style_settings.is_panel_visible():
 		style_settings.toggle_visible(false)
+
+
+func compare_app_versions(file_version: String) -> void:
+	if file_version == "":
+		status_bar.add_status_message("File was saved with older app version!", GlobalColors.ui_yellow)
+		return
+	var app_split: PackedStringArray = app_version.split(".")
+	var file_split: PackedStringArray = file_version.split(".")
+	var release_app: int = int(app_split[0])
+	var release_file: int = int(file_split[0])
+	var major_app: int = int(app_split[1])
+	var major_file: int = int(file_split[1])
+	var minor_app: int = int(app_split[2])
+	var minor_file: int = int(file_split[2])
+	var file_in_the_past: bool = false
+	var file_in_the_future: bool = false
+	if release_app == release_file:
+		if major_app == major_file:
+			if minor_app == minor_file:
+				return
+			elif minor_app < minor_file:
+				file_in_the_future = true
+			elif minor_app > minor_file:
+				file_in_the_past = true
+		elif major_app < major_file:
+			file_in_the_future = true
+		elif major_app > major_file:
+			file_in_the_past = true
+	elif release_app < release_file:
+		file_in_the_future = true
+	elif release_app > release_file:
+		file_in_the_past = true
+	if file_in_the_future:
+		status_bar.add_status_message("File was saved with newer app version %s!" % [file_version], GlobalColors.ui_red)
+	if file_in_the_past:
+		status_bar.add_status_message("File was saved with old app version %s!" % [file_version], GlobalColors.ui_yellow)
 
 
 func _on_new_button_pressed() -> void:
@@ -1393,7 +1475,7 @@ func _on_resized() -> void:
 func _on_drawing_manager_finished_saving(save_canvas: int) -> void:
 	finish_saving_images_unlock_UI()
 	if !canvases.has(save_canvas):
-		printerr("Canvas doesn't exist in main.gd:_on_drawing_manager_finished_saving()")
+		push_error("Canvas %d doesn't exist!" % [save_canvas])
 		return
 	if cc != save_canvas:
 		switch_main_canvas(save_canvas)
@@ -1487,5 +1569,7 @@ func _on_drawing_manager_clipboard_images_changed() -> void:
 
 
 func _on_file_tab_bar_active_tab_rearranged(idx_to: int) -> void:
-	# TODO
-	pass # Replace with function body.
+	if !canvases.has(cc):
+		return
+	var idx_from: int = find_tab_index(cc)
+	move_tab_to_index(idx_from, idx_to)

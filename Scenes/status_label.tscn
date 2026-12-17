@@ -9,6 +9,7 @@
 [node name="StatusLabel" type="Label" unique_id=740937456]
 size_flags_horizontal = 8
 size_flags_vertical = 8
+mouse_filter = 1
 theme = ExtResource("1_3u700")
 theme_override_styles/normal = ExtResource("2_ui84s")
 text = "Text Goes Here..."
@@ -17,8 +18,7 @@ script = ExtResource("4_ghibe")
 
 [node name="TweenShowHide" type="Control" parent="." unique_id=1775300627 node_paths=PackedStringArray("target")]
 anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+mouse_filter = 2
 script = ExtResource("5_sb5hv")
 target = NodePath("..")
 animation_time = 0.5
@@ -31,4 +31,5 @@ metadata/_custom_type_script = "uid://b0ioikc1dokvh"
 wait_time = 5.0
 one_shot = true
 
+[connection signal="gui_input" from="." to="." method="_on_gui_input"]
 [connection signal="timeout" from="HideTimer" to="." method="_on_timer_timeout"]

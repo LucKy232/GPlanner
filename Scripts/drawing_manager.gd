@@ -133,7 +133,7 @@ func save_all_images_to_json() -> void:
 
 func save_all_images_to_json_threaded() -> void:
 	if save_thread.is_alive():
-		printerr("Trying to save 2 file's images to disk at the same time!")
+		push_error("Trying to save 2 file's images to disk at the same time!")
 		return
 	save_thread.start(canvas_groups[current_canvas].save_all_images_to_json)
 	save_thread_running = true
@@ -196,7 +196,7 @@ func update_current_zoom(scl: float) -> void:
 
 func add_canvas_drawing_group(canvas_id: int, undo_redo_from_canvas: UndoRedo) -> void:
 	if canvas_groups.has(canvas_id):
-		printerr("Drawing Manager already has a canvas with that ID (on drawing_manager.add_canvas_drawing_group(id)")
+		push_error("Drawing Manager already has a canvas with ID %d" % [canvas_id])
 		return
 	var new_group: CanvasDrawingGroup = load(GlobalScenes.canvas_drawing_group_scene).instantiate()
 	add_child(new_group)
@@ -232,7 +232,7 @@ func change_active_canvas_drawing_group(canvas_id: int, force_switch: bool = fal
 		canvas_groups[canvas_id].reload_all_drawing_regions_from_data()
 		canvas_groups[canvas_id].reload_all_clipboard_images_from_data()
 	else:
-		printerr("Given canvas ID %d doesn't exist in DrawingManager! (change_active_canvas_drawing_group())" % canvas_id)
+		push_error("Canvas ID %d doesn't exist in DrawingManager!" % [canvas_id])
 		current_canvas = -1
 
 

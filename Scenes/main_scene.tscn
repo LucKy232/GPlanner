@@ -89,6 +89,33 @@ eraser_pencil_cursor = ExtResource("18_s8qe6")
 hand_cursor = ExtResource("8_76v2p")
 metadata/_edit_horizontal_guides_ = [21.0, 54.0]
 
+[node name="StatusBar" parent="." unique_id=643302700 node_paths=PackedStringArray("status_labels") instance=ExtResource("5_iacmt")]
+unique_name_in_owner = true
+light_mask = 2
+visibility_layer = 2
+z_index = 5
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -151.0
+offset_top = -31.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset_ratio = Vector2(1, 1)
+size_flags_horizontal = 10
+status_labels = {
+0: NodePath("StatusLabel0"),
+1: NodePath("StatusLabel1"),
+2: NodePath("StatusLabel2"),
+3: NodePath("StatusLabel3"),
+4: NodePath("StatusLabel4")
+}
+
 [node name="CursorBigBrush" type="TextureRect" parent="." unique_id=13884809]
 unique_name_in_owner = true
 visible = false
@@ -298,33 +325,6 @@ offset_bottom = 0.0
 grow_vertical = 0
 priority_filter_text = Array[String](["Only Active", "Active & High", "Medium and higher", "Low and higher", "All"])
 
-[node name="StatusBar" parent="." unique_id=643302700 node_paths=PackedStringArray("status_labels") instance=ExtResource("5_iacmt")]
-unique_name_in_owner = true
-light_mask = 2
-visibility_layer = 2
-z_index = 5
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -151.0
-offset_top = -31.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 0
-grow_vertical = 0
-pivot_offset_ratio = Vector2(1, 1)
-size_flags_horizontal = 10
-status_labels = {
-0: NodePath("StatusLabel0"),
-1: NodePath("StatusLabel1"),
-2: NodePath("StatusLabel2"),
-3: NodePath("StatusLabel3"),
-4: NodePath("StatusLabel4")
-}
-
 [node name="BottomBar" type="ScrollContainer" parent="." unique_id=175409071]
 unique_name_in_owner = true
 light_mask = 2
@@ -365,6 +365,7 @@ clip_tabs = false
 close_with_middle_mouse = false
 tab_close_display_policy = 1
 max_tab_width = 300
+drag_to_rearrange_enabled = true
 
 [node name="AddFileButton" type="Button" parent="BottomBar/FileTabHBox" unique_id=1068000998]
 layout_mode = 2

@@ -1314,6 +1314,8 @@ func _on_background_gui_input(event: InputEvent) -> void:
 	if settings.app_mode == Enums.AppMode.DRAWING:
 		# Start drawing
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed() and !is_color_picker_visible:
+			if drawing_settings.selected_tool == Enums.DrawingTool.MOVE:
+				return
 			drawings_changed()
 			is_drawing = true
 			last_draw_event_position = event.position * scale + position

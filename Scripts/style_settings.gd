@@ -283,7 +283,7 @@ func add_preset(p_name: String, is_user_input: bool = true) -> void:
 
 func remove_preset(idx: int, is_user_input: bool = true) -> void:
 	if !presets.has(idx):
-		printerr("Remove preset doesn't have %d" % [idx])
+		push_error("Remove preset doesn't have %d" % [idx])
 		return
 	style_buttons.remove_button(idx)
 	var removed_id: String = presets[idx].id

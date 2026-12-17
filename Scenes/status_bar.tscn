@@ -62,6 +62,7 @@ offset_right = 40.0
 offset_bottom = 40.0
 offset_transform_enabled = true
 offset_transform_position = Vector2(0, -31)
+offset_transform_visual_only = false
 mouse_filter = 2
 theme_override_constants/separation = 0
 script = ExtResource("1_mux0b")

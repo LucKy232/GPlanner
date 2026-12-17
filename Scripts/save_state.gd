@@ -21,7 +21,7 @@ func set_requested_action(act: Enums.RequestedActionType) -> void:
 	if act >= 0 and act < Enums.RequestedActionType.size():
 		action_type = act
 	else:
-		printerr("Wrong save action type index in planner_canvas.gd:set_requested_save_action()")
+		push_error("Wrong save action type index!")
 
 
 func reset_requested_action() -> void:

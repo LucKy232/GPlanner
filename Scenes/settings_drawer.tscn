@@ -159,6 +159,13 @@ theme = ExtResource("2_7xck0")
 button_pressed = true
 text = "Show priority tool popup"
 
+[node name="ShowPerformanceInfo" type="CheckBox" parent="PanelContainer/HBoxContainer/Background/MarginContainer/Scroll/Settings" unique_id=1764143746]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme = ExtResource("2_7xck0")
+text = "Show Performance Info"
+
 [node name="PriorityFilterContainer" type="PanelContainer" parent="PanelContainer/HBoxContainer/Background/MarginContainer/Scroll/Settings" unique_id=967436748]
 unique_name_in_owner = true
 layout_mode = 2
@@ -216,6 +223,21 @@ hide_target = false
 offset_hide = -40.0
 metadata/_custom_type_script = "uid://b0ioikc1dokvh"
 
+[node name="PerformanceInfoLabel" type="Label" parent="." unique_id=1586703141]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -20.0
+offset_right = 40.0
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(15, -38)
+text = "Performance Info: NaN"
+
 [connection signal="toggled" from="PanelContainer/HBoxContainer/Background/MarginContainer/Scroll/Settings/ShowPriorities" to="." method="_on_show_priorities_toggled"]
+[connection signal="toggled" from="PanelContainer/HBoxContainer/Background/MarginContainer/Scroll/Settings/ShowPerformanceInfo" to="." method="_on_show_performance_info_toggled"]
 [connection signal="value_changed" from="PanelContainer/HBoxContainer/Background/MarginContainer/Scroll/Settings/PriorityFilterContainer/VBoxContainer/PriorityFilter" to="." method="_on_priority_filter_value_changed"]
 [connection signal="toggled" from="PanelContainer/HBoxContainer/ToggleDrawer" to="." method="_on_toggle_drawer_toggled"]
