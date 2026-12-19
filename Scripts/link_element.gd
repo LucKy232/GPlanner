@@ -1,1 +1,1 @@
-class_name LinkElement
+class_name LinkElement extends TextElement

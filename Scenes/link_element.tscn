@@ -1,17 +1,11 @@
 [gd_scene format=3 uid="uid://wqdp37siilsl"]
 
-[ext_resource type="Script" uid="uid://dv7fw7e4sbcqn" path="res://Scripts/link_element.gd" id="1_qb10n"]
+[ext_resource type="PackedScene" uid="uid://cdn8513i3j0ns" path="res://Scenes/text_element.tscn" id="1_d7ax0"]
+[ext_resource type="Script" uid="uid://dlrnxiny4uss3" path="res://Scripts/link_element.gd" id="2_inuw3"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_562gy"]
-
-[node name="LinkElement" type="Panel" unique_id=655691787]
-light_mask = 8
-visibility_layer = 8
-custom_minimum_size = Vector2(64, 32)
-offset_right = 120.0
-offset_bottom = 80.0
-pivot_offset = Vector2(0.5, 0.5)
-mouse_force_pass_scroll_events = false
-mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_562gy")
-script = ExtResource("1_qb10n")
+[node name="LinkElement" unique_id=655691787 instance=ExtResource("1_d7ax0")]
+script = ExtResource("2_inuw3")
+line_wrap_limit = 4.0
+maximum_text_edit_size_horizontal = 1000.0
+text_edit_extra_size_horizontal = 400.0
+text_edit_theme = null
