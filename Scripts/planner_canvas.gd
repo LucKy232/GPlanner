@@ -80,7 +80,7 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_released("draw_straight"):
 		drawing_settings.toggle_draw_straight(false)
 	if selected_control and selected_control is CanvasElement:
-		if Input.is_action_just_pressed("ui_copy", true) and selected_control is ObjectList:
+		if Input.is_action_just_pressed("ui_copy", true) and selected_control is ObjectList and !selected_control.is_editing_text():
 			selected_control.copy_list_text_to_clipboard()
 		if Input.is_action_just_pressed("erase_selected", true):
 			if selected_control is TextElement:

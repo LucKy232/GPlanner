@@ -2,10 +2,54 @@
 
 [ext_resource type="PackedScene" uid="uid://cdn8513i3j0ns" path="res://Scenes/text_element.tscn" id="1_d7ax0"]
 [ext_resource type="Script" uid="uid://dlrnxiny4uss3" path="res://Scripts/link_element.gd" id="2_inuw3"]
+[ext_resource type="Texture2D" uid="uid://ck0oh165lgxig" path="res://Icons/hide_link_text.svg" id="3_aaqlx"]
+[ext_resource type="Texture2D" uid="uid://8o6ugel6ol75" path="res://Icons/show_link_text.svg" id="4_2eegb"]
+[ext_resource type="Texture2D" uid="uid://bwm6yp68gjj34" path="res://Icons/open_link.svg" id="5_2eegb"]
 
 [node name="LinkElement" unique_id=655691787 instance=ExtResource("1_d7ax0")]
+custom_minimum_size = Vector2(148, 32)
+offset_right = 166.0
 script = ExtResource("2_inuw3")
+show_link_button_icon = ExtResource("4_2eegb")
+show_description_button_icon = ExtResource("3_aaqlx")
 line_wrap_limit = 4.0
 maximum_text_edit_size_horizontal = 1000.0
 text_edit_extra_size_horizontal = 400.0
-text_edit_theme = null
+
+[node name="TextVBoxContainer" parent="PanelContainer/Background/TextMarginContainer" parent_id_path=PackedInt32Array(628131232) index="0" unique_id=527150611]
+size_flags_horizontal = 1
+size_flags_vertical = 1
+theme_override_constants/separation = 2
+
+[node name="LinkLineEdit" type="LineEdit" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer" index="0" unique_id=595563410]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+placeholder_text = "Link..."
+
+[node name="ShowLinkTextButton" type="Button" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer" index="2" unique_id=1711329463]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+tooltip_text = "Toggle Link Input"
+toggle_mode = true
+icon = ExtResource("4_2eegb")
+expand_icon = true
+
+[node name="OpenLinkButton" type="Button" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer" index="3" unique_id=1616071599]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+tooltip_text = "Empty Link"
+disabled = true
+icon = ExtResource("5_2eegb")
+expand_icon = true
+
+[connection signal="text_changed" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkLineEdit" to="." method="_on_link_line_edit_text_changed"]
+[connection signal="toggled" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/ShowLinkTextButton" to="." method="_on_show_link_text_button_toggled"]
+[connection signal="pressed" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/OpenLinkButton" to="." method="_on_open_link_button_pressed"]

@@ -16,7 +16,6 @@ class_name TextElement extends CanvasElement
 @onready var resize_timer: Timer = $ResizeTimer
 @onready var drag_and_resize_input: DragAndResizeInput = $DragAndResizeInput
 @onready var priority_buttons_tween: TweenShowHide = %PriorityButtonsTween
-@onready var input_blocker: Control = %InputBlocker
 
 var individual_style: PresetStyle
 var style_preset: PresetStyle
