@@ -241,6 +241,9 @@ func _process(_delta):
 		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_TEXT_ELEMENT], true):
 			tool_box.select(Enums.Tool.ADD_TEXT_ELEMENT)
 			_on_tool_box_item_selected(Enums.Tool.ADD_TEXT_ELEMENT)
+		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_LINK_ELEMENT], true):
+			tool_box.select(Enums.Tool.ADD_LINK_ELEMENT)
+			_on_tool_box_item_selected(Enums.Tool.ADD_LINK_ELEMENT)
 		if Input.is_action_just_pressed(tool_keybinds[Enums.Tool.ADD_LIST], true):
 			tool_box.select(Enums.Tool.ADD_LIST)
 			_on_tool_box_item_selected(Enums.Tool.ADD_LIST)
@@ -305,6 +308,7 @@ func connect_signals() -> void:
 func create_tool_keybinds() -> void:
 	tool_keybinds[Enums.Tool.SELECT] = "select_element_tool"
 	tool_keybinds[Enums.Tool.ADD_TEXT_ELEMENT] = "add_text_element_tool"
+	tool_keybinds[Enums.Tool.ADD_LINK_ELEMENT] = "add_link_element_tool"
 	tool_keybinds[Enums.Tool.ADD_LIST] = "add_list_tool"
 	tool_keybinds[Enums.Tool.REMOVE_ELEMENT] = "remove_tool"
 	tool_keybinds[Enums.Tool.STYLE_SETTINGS] = "style_settings_tool"

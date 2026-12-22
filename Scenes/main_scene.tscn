@@ -37,6 +37,7 @@
 [ext_resource type="Texture2D" uid="uid://dojsm17sk75ju" path="res://Icons/eraser.svg" id="19_yb0ja"]
 [ext_resource type="PackedScene" uid="uid://beylfa265iu7e" path="res://Scenes/drawing_tool_bar.tscn" id="22_s8qe6"]
 [ext_resource type="Texture2D" uid="uid://bq8p1ptkssix3" path="res://Icons/move_arrows.svg" id="23_viu5a"]
+[ext_resource type="Texture2D" uid="uid://mu6u5uuc5mux" path="res://Icons/add_link_small.svg" id="26_mffef"]
 [ext_resource type="Theme" uid="uid://bwt62i0oqfpsn" path="res://Themes/Buttons/add_tab_button_theme.tres" id="33_rpyod"]
 [ext_resource type="PackedScene" uid="uid://begu7vc6nvcaj" path="res://Scenes/shortcut_info.tscn" id="35_m0uwk"]
 [ext_resource type="Theme" uid="uid://cw8atuqgsg4w0" path="res://Themes/scroll_container_theme.tres" id="38_m0uwk"]
@@ -87,7 +88,7 @@ opened_files_file_name = "opened_files_dev.json"
 pencil_cursor = ExtResource("15_5oxhp")
 eraser_pencil_cursor = ExtResource("18_s8qe6")
 hand_cursor = ExtResource("8_76v2p")
-metadata/_edit_horizontal_guides_ = [21.0, 54.0]
+metadata/_edit_horizontal_guides_ = [21.0, 52.0]
 
 [node name="StatusBar" parent="." unique_id=643302700 node_paths=PackedStringArray("status_labels") instance=ExtResource("5_iacmt")]
 unique_name_in_owner = true
@@ -190,23 +191,25 @@ theme = ExtResource("18_mplvr")
 allow_search = false
 auto_width = true
 auto_height = true
-item_count = 7
+item_count = 8
 max_columns = 9
 icon_mode = 0
 item_0/text = "Select & Move"
 item_0/icon = ExtResource("8_76v2p")
 item_1/text = "Add Text"
 item_1/icon = ExtResource("17_urcnp")
-item_2/text = "Add List"
-item_2/icon = ExtResource("18_b00ha")
-item_3/text = "Remove"
-item_3/icon = ExtResource("10_lhp3t")
-item_4/text = "Style Settings"
-item_4/icon = ExtResource("10_oyb3p")
-item_5/text = "Add Connection"
-item_5/icon = ExtResource("13_psl12")
-item_6/text = "Remove All Connections"
-item_6/icon = ExtResource("14_2ebs2")
+item_2/text = "Add Link"
+item_2/icon = ExtResource("26_mffef")
+item_3/text = "Add List"
+item_3/icon = ExtResource("18_b00ha")
+item_4/text = "Remove"
+item_4/icon = ExtResource("10_lhp3t")
+item_5/text = "Style Settings"
+item_5/icon = ExtResource("10_oyb3p")
+item_6/text = "Add Connection"
+item_6/icon = ExtResource("13_psl12")
+item_7/text = "Remove All Connections"
+item_7/icon = ExtResource("14_2ebs2")
 
 [node name="DrawingToolBox" type="ItemList" parent="MarginContainer/ToolVBox/ToolArea" unique_id=879489576]
 unique_name_in_owner = true

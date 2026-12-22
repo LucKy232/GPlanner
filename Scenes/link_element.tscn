@@ -4,11 +4,30 @@
 [ext_resource type="Script" uid="uid://dlrnxiny4uss3" path="res://Scripts/link_element.gd" id="2_inuw3"]
 [ext_resource type="Texture2D" uid="uid://ck0oh165lgxig" path="res://Icons/hide_link_text.svg" id="3_aaqlx"]
 [ext_resource type="Texture2D" uid="uid://8o6ugel6ol75" path="res://Icons/show_link_text.svg" id="4_2eegb"]
+[ext_resource type="Theme" uid="uid://bw15nbn335862" path="res://Themes/text_edit_element_theme.tres" id="5_1gbsm"]
 [ext_resource type="Texture2D" uid="uid://bwm6yp68gjj34" path="res://Icons/open_link.svg" id="5_2eegb"]
+[ext_resource type="Theme" uid="uid://ciym00oppex0k" path="res://Themes/button_theme_minimal.tres" id="6_t6ny5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1gbsm"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.14117648, 0.39215687, 0.9411765, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 2
+expand_margin_left = 4.0
+expand_margin_top = 5.0
+expand_margin_right = 1.0
+expand_margin_bottom = 5.0
 
 [node name="LinkElement" unique_id=655691787 instance=ExtResource("1_d7ax0")]
-custom_minimum_size = Vector2(148, 32)
-offset_right = 166.0
+custom_minimum_size = Vector2(150, 34)
+offset_right = 250.0
 script = ExtResource("2_inuw3")
 show_link_button_icon = ExtResource("4_2eegb")
 show_description_button_icon = ExtResource("3_aaqlx")
@@ -21,35 +40,56 @@ size_flags_horizontal = 1
 size_flags_vertical = 1
 theme_override_constants/separation = 2
 
-[node name="LinkLineEdit" type="LineEdit" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer" index="0" unique_id=595563410]
+[node name="LinkTextEdit" type="TextEdit" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer" index="0" unique_id=1284954501]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
+theme = ExtResource("5_1gbsm")
 placeholder_text = "Link..."
+wrap_mode = 1
+scroll_fit_content_height = true
+scroll_fit_content_width = true
+
+[node name="LinkBorder" type="Panel" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkTextEdit" index="5" unique_id=671900589]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1gbsm")
 
 [node name="ShowLinkTextButton" type="Button" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer" index="2" unique_id=1711329463]
 unique_name_in_owner = true
+texture_filter = 2
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 tooltip_text = "Toggle Link Input"
+theme = ExtResource("6_t6ny5")
 toggle_mode = true
-icon = ExtResource("4_2eegb")
+icon = ExtResource("3_aaqlx")
 expand_icon = true
 
 [node name="OpenLinkButton" type="Button" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer" index="3" unique_id=1616071599]
 unique_name_in_owner = true
+texture_filter = 2
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 tooltip_text = "Empty Link"
+theme = ExtResource("6_t6ny5")
 disabled = true
 icon = ExtResource("5_2eegb")
 expand_icon = true
 
-[connection signal="text_changed" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkLineEdit" to="." method="_on_link_line_edit_text_changed"]
+[connection signal="gui_input" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkTextEdit" to="." method="_on_link_text_edit_gui_input"]
+[connection signal="text_changed" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkTextEdit" to="." method="_on_link_text_edit_text_changed"]
 [connection signal="toggled" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/ShowLinkTextButton" to="." method="_on_show_link_text_button_toggled"]
 [connection signal="pressed" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/OpenLinkButton" to="." method="_on_open_link_button_pressed"]

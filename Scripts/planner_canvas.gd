@@ -372,6 +372,53 @@ func add_text_element(at_position: Vector2, id_from_file: int = -1, add_undo_red
 	return new_element.id
 
 
+func add_link_element(at_position: Vector2, id_from_file: int = -1, add_undo_redo: bool = true) -> int:
+	canvas_changed()
+	var new_element: TextElement = load(GlobalScenes.link_element_scene).instantiate()
+	var elem_id: int
+	if id_from_file < 0 or elements.has(id_from_file):
+		elem_id = element_id_counter
+		element_id_counter += 1
+	else:
+		elem_id = id_from_file
+		if id_from_file >= element_id_counter:
+			element_id_counter = id_from_file + 1
+	new_element.id = elem_id
+	text_elements[elem_id] = new_element
+	elements[elem_id] = new_element
+	object_container.add_child(new_element)
+	connect_text_element_signals(new_element)
+	new_element.name = "TextElement"
+	new_element.position = at_position
+	new_element.set_priority_id(Enums.Priority.NONE)
+	new_element.set_priority_color(priority_colors[Enums.Priority.NONE])
+	new_element.set_priority_visible(settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITIES])
+	new_element.set_priority_tool_enabled(settings.checkbox_data[Enums.Checkbox.SHOW_PRIORITY_TOOL])
+	new_element.z_index = 1
+	new_element.individual_style.element_id = elem_id
+	# If loading from file, skip default style change
+	if id_from_file < 0:
+		var has_preset: bool = false
+		if style_presets.has(selected_preset_style):
+			new_element.change_style_preset(style_presets[selected_preset_style])
+			preset_to_elements[style_presets[selected_preset_style]].append(new_element.id)
+			has_preset = true
+		else:
+			new_element.unassign_style_preset()
+		# Auto select created element, and start editing text
+		select_element(elem_id)
+		new_element.enter_text_edit()
+		is_element_just_created = true
+		if add_undo_redo:
+			undo_redo.create_action("Added Text", UndoRedo.MERGE_DISABLE)
+			undo_redo.add_do_method(add_text_element.bind(at_position, new_element.id))
+			if has_preset:
+				undo_redo.add_do_method(change_element_preset_by_undo_redo.bind(new_element.id, style_presets[selected_preset_style]))
+			undo_redo.add_undo_method(remove_element_by_undo_add.bind(new_element.id))
+			undo_redo.commit_action(false)
+	return new_element.id
+
+
 func add_connection(id_from_file: int = -1, arrow_1_enabled: bool = false, arrow_2_enabled: bool = false) -> void:
 	canvas_changed()
 	if connection_candidate_1 == connection_candidate_2:
@@ -879,7 +926,10 @@ func rebuild_elements(json_elems: Dictionary) -> void:
 		if !json_elems[i].is_empty():
 			var elem_id: int = int(json_elems[i]["id"])
 			var pos: Vector2 = Vector2(json_elems[i]["pos.x"], json_elems[i]["pos.y"])
-			add_text_element(pos, elem_id)
+			if json_elems[i].has("link"):
+				add_link_element(pos, elem_id)
+			else:
+				add_text_element(pos, elem_id)
 			var style_id: String = "individual"
 			var has_style: bool = false
 			var priority_id: int = Enums.Priority.NONE
@@ -903,6 +953,10 @@ func rebuild_elements(json_elems: Dictionary) -> void:
 				elements[elem_id].individual_style.rebuild_from_json_dict(json_elems[i]["individual_style"])
 				request_change_style_font(elements[elem_id].individual_style)
 				elements[elem_id].unassign_style_preset()
+			if json_elems[i].has("link"):
+				elements[elem_id].set_link(json_elems[i]["link"])
+			if json_elems[i].has("trusted_link"):
+				elements[elem_id].set_link_trusted(bool(json_elems[i]["trusted_link"]))
 			# "completed" field only exists at or above v0.1.3 and below v0.6.0
 			if json_elems[i].has("completed") and bool(json_elems[i]["completed"]):
 				elements[elem_id].toggle_completed()
@@ -1304,12 +1358,17 @@ func _on_background_gui_input(event: InputEvent) -> void:
 		handle_zoom(old_zoom, get_window().get_mouse_position())
 	
 	if settings.app_mode == Enums.AppMode.PLANNING and event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed() and tool_id == Enums.Tool.ADD_TEXT_ELEMENT:
-			add_text_element(event.position)
-			is_adding_elements = true
-		if event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed() and tool_id == Enums.Tool.ADD_LIST:
-			add_object_list(event.position)
-			is_adding_elements = true
+		if event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
+			match tool_id:
+				Enums.Tool.ADD_TEXT_ELEMENT:
+					add_text_element(event.position)
+					is_adding_elements = true
+				Enums.Tool.ADD_LINK_ELEMENT:
+					add_link_element(event.position)
+					is_adding_elements = true
+				Enums.Tool.ADD_LIST:
+					add_object_list(event.position)
+					is_adding_elements = true
 	
 	if settings.app_mode == Enums.AppMode.DRAWING:
 		# Start drawing
