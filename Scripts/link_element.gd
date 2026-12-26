@@ -5,9 +5,20 @@ class_name LinkElement extends TextElement
 @onready var link_text_edit: TextEdit = %LinkTextEdit
 @onready var show_link_text_button: Button = %ShowLinkTextButton
 @onready var open_link_button: Button = %OpenLinkButton
+var old_link: String
 var trusted_link: bool = false
 
-signal request_open_link			# TODO connect
+signal request_open_link
+signal link_changed
+
+
+func init_margin_sizes() -> void:
+	total_horizontal_margin = (text_margin_container.get_theme_constant("margin_left")
+							+ text_margin_container.get_theme_constant("margin_right")
+							+ show_link_text_button.size.x + open_link_button.size.x
+							+ 4.0)	# VBox separation (=2.0) * 2.0
+	total_vertical_margin = (text_margin_container.get_theme_constant("margin_top")
+							+ text_margin_container.get_theme_constant("margin_bottom"))
 
 
 # Always goes back to description on deselect
@@ -26,13 +37,13 @@ func to_json() -> Dictionary:
 
 func toggle_link_input(toggled_on) -> void:
 	if toggled_on:
-		show_link_text_button.icon = show_link_button_icon
+		show_link_text_button.icon = show_description_button_icon
 		show_link_text_button.tooltip_text = "Toggle Deskcription Input"
 		link_text_edit.visible = true
 		text_edit.visible = false
 		link_text_edit.grab_focus()	# Auto enter edit link
 	else:
-		show_link_text_button.icon = show_description_button_icon
+		show_link_text_button.icon = show_link_button_icon
 		show_link_text_button.tooltip_text = "Toggle Link Input"
 		link_text_edit.visible = false
 		text_edit.visible = true
@@ -62,7 +73,12 @@ func is_editing_text() -> bool:
 
 func set_link(link: String) -> void:
 	link_text_edit.text = link
+	old_link = link
 	update_open_link_button()
+
+
+func get_link() -> String:
+	return link_text_edit.text
 
 
 func set_link_trusted(is_trusted: bool) -> void:
@@ -98,11 +114,12 @@ func _on_show_link_text_button_toggled(toggled_on: bool) -> void:
 
 
 func _on_open_link_button_pressed() -> void:
-	OS.shell_open(link_text_edit.text)				# TODO remove
-	request_open_link.emit(link_text_edit.text)
+	request_open_link.emit(self)
 
 
 func _on_link_text_edit_text_changed() -> void:
+	link_changed.emit(id, old_link, get_link())
+	old_text = get_link()
 	update_open_link_button()
 	trusted_link = false
 
@@ -110,3 +127,7 @@ func _on_link_text_edit_text_changed() -> void:
 func _on_link_text_edit_gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("exit_text_edit", false, true):
 		exit_text_edit()
+
+
+func _on_link_text_edit_focus_entered() -> void:
+	became_selected.emit()

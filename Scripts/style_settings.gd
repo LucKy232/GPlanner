@@ -9,6 +9,7 @@ class_name StyleSettings extends Control
 @onready var order_previous_button: Button = %OrderPrevious
 @onready var order_next_button: Button = %OrderNext
 @onready var rename_preset_button: Button = %RenamePreset
+@onready var remove_preset_button: Button = %RemovePreset
 # Preset Settings
 @onready var font_preset_select: OptionButton = %FontPresetSelect
 @onready var preset_options: OptionButton = %PresetOptions
@@ -668,24 +669,29 @@ func change_font_used_by_preset(preset: PresetStyle, which_font: Enums.FontEditM
 
 
 func toggle_modify_preset_buttons() -> void:
-	if preset_options.selected < 1:
+	if preset_options.selected < 1:		# Individual preset
 		order_next_button.disabled = true
 		order_previous_button.disabled = true
 		rename_preset_button.disabled = true
-	elif preset_options.selected < 2:
-		if presets.has(preset_options.selected + 1):
-			order_next_button.disabled = false
-		else:
-			order_next_button.disabled = true
+		remove_preset_button.disabled = true
+	elif preset_options.selected < 2:	# First preset after individual
+		toggle_order_next_button_visibility()
 		order_previous_button.disabled = true
 		rename_preset_button.disabled = false
+		remove_preset_button.disabled = false
 	else:
-		if presets.has(preset_options.selected + 1):
-			order_next_button.disabled = false
-		else:
-			order_next_button.disabled = true
+		toggle_order_next_button_visibility()
 		order_previous_button.disabled = false
 		rename_preset_button.disabled = false
+		remove_preset_button.disabled = false
+
+
+# Disable move preset to next slot if there is no preset after this
+func toggle_order_next_button_visibility() -> void:
+	if presets.has(preset_options.selected + 1):
+		order_next_button.disabled = false
+	else:
+		order_next_button.disabled = true
 
 
 ## index decreases

@@ -41,6 +41,7 @@
 [ext_resource type="Theme" uid="uid://bwt62i0oqfpsn" path="res://Themes/Buttons/add_tab_button_theme.tres" id="33_rpyod"]
 [ext_resource type="PackedScene" uid="uid://begu7vc6nvcaj" path="res://Scenes/shortcut_info.tscn" id="35_m0uwk"]
 [ext_resource type="Theme" uid="uid://cw8atuqgsg4w0" path="res://Themes/scroll_container_theme.tres" id="38_m0uwk"]
+[ext_resource type="Theme" uid="uid://dwboubtw2bfss" path="res://Themes/Buttons/checkbox_theme.tres" id="42_2h5y0"]
 
 [sub_resource type="Theme" id="Theme_6l7je"]
 MarginContainer/constants/margin_bottom = 38
@@ -448,6 +449,38 @@ popup_window = true
 theme = ExtResource("18_2ebs2")
 ok_button_text = "    Yes    "
 
+[node name="OpenLinkConfirmation" type="AcceptDialog" parent="." unique_id=1041910296]
+unique_name_in_owner = true
+auto_translate_mode = 1
+oversampling_override = 1.0
+title = "Open Link?"
+initial_position = 2
+size = Vector2i(402, 110)
+unresizable = true
+popup_window = true
+theme = ExtResource("18_2ebs2")
+ok_button_text = "    Yes    "
+
+[node name="VBoxContainer" type="VBoxContainer" parent="OpenLinkConfirmation" unique_id=1540335325]
+offset_left = 15.0
+offset_top = 10.0
+offset_right = 387.0
+offset_bottom = 62.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="ConfirmLinkLabel" type="Label" parent="OpenLinkConfirmation/VBoxContainer" unique_id=641013897]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Link:"
+
+[node name="TrustLinkCheckbox" type="CheckBox" parent="OpenLinkConfirmation/VBoxContainer" unique_id=380186707]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("42_2h5y0")
+text = "Trust this link and don't show this popup"
+
 [node name="InputRepeatTimer" type="Timer" parent="." unique_id=2025151448]
 unique_name_in_owner = true
 one_shot = true
@@ -476,3 +509,5 @@ one_shot = true
 [connection signal="canceled" from="ExitTabConfirmation" to="." method="_on_exit_tab_confirmation_canceled"]
 [connection signal="confirmed" from="ExitTabConfirmation" to="." method="_on_exit_tab_confirmation_confirmed"]
 [connection signal="custom_action" from="ExitTabConfirmation" to="." method="_on_exit_tab_confirmation_custom_action"]
+[connection signal="canceled" from="OpenLinkConfirmation" to="." method="_on_open_link_confirmation_canceled"]
+[connection signal="confirmed" from="OpenLinkConfirmation" to="." method="_on_open_link_confirmation_confirmed"]

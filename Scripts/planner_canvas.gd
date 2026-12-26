@@ -62,6 +62,7 @@ signal status_message_requested		# NOTE only for list copied to clipboard atm
 signal single_style_setting_change_requested
 signal request_style_font_change
 signal individual_style_font_change_requested
+signal request_open_link_element
 
 
 func _init() -> void:
@@ -374,7 +375,7 @@ func add_text_element(at_position: Vector2, id_from_file: int = -1, add_undo_red
 
 func add_link_element(at_position: Vector2, id_from_file: int = -1, add_undo_redo: bool = true) -> int:
 	canvas_changed()
-	var new_element: TextElement = load(GlobalScenes.link_element_scene).instantiate()
+	var new_element: LinkElement = load(GlobalScenes.link_element_scene).instantiate() as LinkElement
 	var elem_id: int
 	if id_from_file < 0 or elements.has(id_from_file):
 		elem_id = element_id_counter
@@ -388,6 +389,8 @@ func add_link_element(at_position: Vector2, id_from_file: int = -1, add_undo_red
 	elements[elem_id] = new_element
 	object_container.add_child(new_element)
 	connect_text_element_signals(new_element)
+	new_element.link_changed.connect(_on_link_element_link_changed)
+	new_element.request_open_link.connect(_on_link_element_open_requested)
 	new_element.name = "TextElement"
 	new_element.position = at_position
 	new_element.set_priority_id(Enums.Priority.NONE)
@@ -1198,6 +1201,12 @@ func set_text_element_text_by_id(elem_id: int, text: String) -> void:
 	elements[elem_id].set_text(text)
 
 
+func set_link_element_link_by_id(elem_id: int, new_link: String) -> void:
+	if !elements.has(elem_id) or elements[elem_id] is not LinkElement:
+		return
+	elements[elem_id].set_link(new_link)
+
+
 func set_text_element_priority_by_id(elem_id: int, p: Enums.Priority) -> void:
 	if !elements.has(elem_id):
 		return
@@ -1509,6 +1518,22 @@ func _on_text_element_text_changed(elem_id: int, old_text: String, new_text: Str
 	undo_redo.add_undo_method(set_text_element_text_by_id.bind(elem_id, old_text))
 	undo_redo.add_undo_method(change_control_size_by_id.bind(elem_id, old_size))
 	undo_redo.commit_action(false)
+
+
+func _on_link_element_link_changed(elem_id: int, old_link: String, new_link: String) -> void:
+	if !elements.has(elem_id) or elements[elem_id] is not LinkElement:
+		return
+	canvas_changed()
+	undo_redo.create_action("Link changed|%d" % [elem_id], UndoRedo.MERGE_ENDS)
+	undo_redo.add_do_method(set_link_element_link_by_id.bind(elem_id, new_link))
+	undo_redo.add_undo_method(set_link_element_link_by_id.bind(elem_id, old_link))
+	undo_redo.commit_action(false)
+
+
+func _on_link_element_open_requested(link_element: LinkElement) -> void:
+	if !link_element:
+		return
+	request_open_link_element.emit(link_element)
 
 
 func _on_list_entry_text_changed(list_id: int, entry_id: int, old_text: String, new_text: String) -> void:

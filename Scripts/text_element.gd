@@ -42,10 +42,16 @@ signal text_changed
 
 func _ready() -> void:
 	init_individual_style()
+	init_margin_sizes()
 	priority_stylebox = priority_panel.get_theme_stylebox("panel").duplicate()
 	priority_panel.add_theme_stylebox_override("panel", priority_stylebox)
-	total_horizontal_margin = text_margin_container.get_theme_constant("margin_left") + text_margin_container.get_theme_constant("margin_right")
-	total_vertical_margin = text_margin_container.get_theme_constant("margin_top") + text_margin_container.get_theme_constant("margin_bottom")
+
+
+func init_margin_sizes() -> void:
+	total_horizontal_margin = (text_margin_container.get_theme_constant("margin_left")
+							+ text_margin_container.get_theme_constant("margin_right"))
+	total_vertical_margin = (text_margin_container.get_theme_constant("margin_top")
+							+ text_margin_container.get_theme_constant("margin_bottom"))
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
@@ -117,10 +123,10 @@ func change_size(new_size: Vector2) -> void:
 	set_size_fixed()
 	var smaller: bool = true if new_size.x < size.x else false
 	var wraps: float = float(text_edit.get_visible_line_count()) / float(text_edit.get_line_count())
-	if (smaller and wraps < line_wrap_limit) or !smaller:
+	if (smaller and wraps < line_wrap_limit) or !smaller or !text_edit.visible:
 		size = new_size
 		text_edit.custom_maximum_size.x = clampf(new_size.x - total_horizontal_margin, text_edit.custom_minimum_size.x, maximum_text_edit_size_horizontal)
-	#set_minimum_size_to_text_edit_size()
+	set_minimum_size_to_text_edit_size()
 
 
 func set_minimum_size_to_text_edit_size() -> void:

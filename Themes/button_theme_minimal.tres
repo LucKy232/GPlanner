@@ -1,6 +1,0 @@
-[gd_resource type="Theme" format=3 uid="uid://ciym00oppex0k"]
-
-[resource]
-Button/fonts/font = null
-OptionButton/fonts/font = null
-TooltipLabel/fonts/font = null

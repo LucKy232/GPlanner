@@ -6,24 +6,45 @@
 [ext_resource type="Texture2D" uid="uid://8o6ugel6ol75" path="res://Icons/show_link_text.svg" id="4_2eegb"]
 [ext_resource type="Theme" uid="uid://bw15nbn335862" path="res://Themes/text_edit_element_theme.tres" id="5_1gbsm"]
 [ext_resource type="Texture2D" uid="uid://bwm6yp68gjj34" path="res://Icons/open_link.svg" id="5_2eegb"]
-[ext_resource type="Theme" uid="uid://ciym00oppex0k" path="res://Themes/button_theme_minimal.tres" id="6_t6ny5"]
+[ext_resource type="Theme" uid="uid://ciym00oppex0k" path="res://Themes/Buttons/button_theme_minimal.tres" id="6_t6ny5"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1gbsm"]
-draw_center = false
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fbdnq"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 2.0
+content_margin_bottom = 0.0
+bg_color = Color(0.3882353, 0.3882353, 0.3882353, 0.49019608)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.14117648, 0.39215687, 0.9411765, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 corner_detail = 2
-expand_margin_left = 4.0
-expand_margin_top = 5.0
-expand_margin_right = 1.0
-expand_margin_bottom = 5.0
+expand_margin_top = 2.0
+expand_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t6ny5"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 2.0
+content_margin_bottom = 0.0
+bg_color = Color(0.10980392, 0.23137255, 1, 0.33333334)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.14117648, 0.39215687, 0.9411765, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+corner_detail = 2
+expand_margin_top = 2.0
+expand_margin_bottom = 2.0
 
 [node name="LinkElement" unique_id=655691787 instance=ExtResource("1_d7ax0")]
 custom_minimum_size = Vector2(150, 34)
@@ -31,9 +52,7 @@ offset_right = 250.0
 script = ExtResource("2_inuw3")
 show_link_button_icon = ExtResource("4_2eegb")
 show_description_button_icon = ExtResource("3_aaqlx")
-line_wrap_limit = 4.0
-maximum_text_edit_size_horizontal = 1000.0
-text_edit_extra_size_horizontal = 400.0
+line_wrap_limit = 8.0
 
 [node name="TextVBoxContainer" parent="PanelContainer/Background/TextMarginContainer" parent_id_path=PackedInt32Array(628131232) index="0" unique_id=527150611]
 size_flags_horizontal = 1
@@ -48,20 +67,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme = ExtResource("5_1gbsm")
+theme_override_styles/normal = SubResource("StyleBoxFlat_fbdnq")
+theme_override_styles/focus = SubResource("StyleBoxFlat_t6ny5")
 placeholder_text = "Link..."
 wrap_mode = 1
 scroll_fit_content_height = true
 scroll_fit_content_width = true
-
-[node name="LinkBorder" type="Panel" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkTextEdit" index="5" unique_id=671900589]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_1gbsm")
 
 [node name="ShowLinkTextButton" type="Button" parent="PanelContainer/Background/TextMarginContainer/TextVBoxContainer" index="2" unique_id=1711329463]
 unique_name_in_owner = true
@@ -89,6 +100,7 @@ disabled = true
 icon = ExtResource("5_2eegb")
 expand_icon = true
 
+[connection signal="focus_entered" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkTextEdit" to="." method="_on_link_text_edit_focus_entered"]
 [connection signal="gui_input" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkTextEdit" to="." method="_on_link_text_edit_gui_input"]
 [connection signal="text_changed" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/LinkTextEdit" to="." method="_on_link_text_edit_text_changed"]
 [connection signal="toggled" from="PanelContainer/Background/TextMarginContainer/TextVBoxContainer/ShowLinkTextButton" to="." method="_on_show_link_text_button_toggled"]

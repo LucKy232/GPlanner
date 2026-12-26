@@ -17,12 +17,12 @@
 [ext_resource type="Theme" uid="uid://bhx07jq36cjrb" path="res://Themes/Buttons/option_button_theme.tres" id="8_vcnja"]
 [ext_resource type="Script" uid="uid://v7pdngogxfln" path="res://Scripts/stepped_scroll_container.gd" id="9_xbo64"]
 [ext_resource type="Texture2D" uid="uid://86o550dakwo0" path="res://Icons/arrow_up.svg" id="12_bv2of"]
+[ext_resource type="Theme" uid="uid://ciym00oppex0k" path="res://Themes/Buttons/button_theme_minimal.tres" id="12_ic67r"]
 [ext_resource type="Theme" uid="uid://baxthgpikfcos" path="res://Themes/Buttons/color_picker_button_theme.tres" id="12_r7vyq"]
 [ext_resource type="Texture2D" uid="uid://l41dolohkmha" path="res://Icons/arrow_down.svg" id="13_mddg7"]
 [ext_resource type="Theme" uid="uid://cjbq8yvomvgbp" path="res://Themes/spin_box_elem_settings_theme.tres" id="13_nvup7"]
 [ext_resource type="Theme" uid="uid://c2dbtkfh88hkp" path="res://Themes/Buttons/settings_category_toggle_button_theme.tres" id="15_rhtjl"]
 [ext_resource type="Texture2D" uid="uid://xv4rl5pxidm7" path="res://Icons/rename_button.svg" id="16_mddg7"]
-[ext_resource type="Theme" uid="uid://ciym00oppex0k" path="res://Themes/button_theme_minimal.tres" id="18_ic67r"]
 [ext_resource type="Theme" uid="uid://dwboubtw2bfss" path="res://Themes/Buttons/checkbox_theme.tres" id="18_ngn7r"]
 [ext_resource type="Theme" uid="uid://cw8atuqgsg4w0" path="res://Themes/scroll_container_theme.tres" id="20_assiw"]
 
@@ -239,7 +239,7 @@ custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_horizontal = 8
 tooltip_text = "Close This Menu"
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 text = "Close"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=334371073]
@@ -318,7 +318,7 @@ texture_filter = 2
 custom_minimum_size = Vector2(20, 28)
 layout_mode = 2
 tooltip_text = "Order Previous"
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 icon = ExtResource("12_bv2of")
 expand_icon = true
 
@@ -328,7 +328,7 @@ texture_filter = 2
 custom_minimum_size = Vector2(20, 28)
 layout_mode = 2
 tooltip_text = "Order Next"
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 icon = ExtResource("13_mddg7")
 expand_icon = true
 
@@ -339,7 +339,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Select Preset"
 mouse_default_cursor_shape = 2
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 text_overrun_behavior = 1
 selected = 0
 fit_to_longest_item = false
@@ -355,7 +355,7 @@ custom_minimum_size = Vector2(20, 28)
 layout_mode = 2
 tooltip_text = "Rename Preset"
 mouse_default_cursor_shape = 2
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 icon = ExtResource("16_mddg7")
 text_overrun_behavior = 1
 icon_alignment = 1
@@ -367,19 +367,20 @@ custom_minimum_size = Vector2(20, 28)
 layout_mode = 2
 tooltip_text = "Add Preset"
 mouse_default_cursor_shape = 2
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 icon = ExtResource("4_1og04")
 text_overrun_behavior = 1
 icon_alignment = 1
 expand_icon = true
 
 [node name="RemovePreset" type="Button" parent="VBoxContainer/SettingsPanel/VBoxContainer/MarginContainer/PresetHBox" unique_id=123426904]
+unique_name_in_owner = true
 texture_filter = 2
 custom_minimum_size = Vector2(20, 28)
 layout_mode = 2
 tooltip_text = "Remove Preset"
 mouse_default_cursor_shape = 2
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 icon = ExtResource("5_0h7gu")
 text_overrun_behavior = 1
 icon_alignment = 1
@@ -497,7 +498,7 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_maximum_size = Vector2(-1, 20)
 layout_mode = 2
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 text = "Edit Text Font"
 
 [node name="FontSizeHBox" type="HBoxContainer" parent="VBoxContainer/SettingsPanel/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=111563572]
@@ -623,7 +624,7 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_maximum_size = Vector2(-1, 20)
 layout_mode = 2
-theme = ExtResource("18_ic67r")
+theme = ExtResource("12_ic67r")
 text = "Edit Title Font"
 
 [node name="TitleFontSizeHBox" type="HBoxContainer" parent="VBoxContainer/SettingsPanel/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=176016455]

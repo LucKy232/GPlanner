@@ -128,6 +128,16 @@ category = 1
 action = SubResource("InputEventAction_mhla1")
 metadata/_custom_type_script = "uid://dhed3wf723ulu"
 
+[sub_resource type="InputEventAction" id="InputEventAction_ic67r"]
+action = &"add_link_element_tool"
+
+[sub_resource type="Resource" id="Resource_assiw"]
+script = ExtResource("3_5yxvd")
+description = "Add Link"
+category = 1
+action = SubResource("InputEventAction_ic67r")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
 [sub_resource type="InputEventAction" id="InputEventAction_t0wht"]
 action = &"add_list_tool"
 
@@ -288,6 +298,16 @@ category = 2
 action = SubResource("InputEventAction_is1ew")
 metadata/_custom_type_script = "uid://dhed3wf723ulu"
 
+[sub_resource type="InputEventAction" id="InputEventAction_3erel"]
+action = &"open_link"
+
+[sub_resource type="Resource" id="Resource_d7rgq"]
+script = ExtResource("3_5yxvd")
+description = "Open Link"
+category = 3
+action = SubResource("InputEventAction_3erel")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
 [sub_resource type="InputEventAction" id="InputEventAction_2h5y0"]
 action = &"erase_selected"
 
@@ -306,6 +326,16 @@ script = ExtResource("3_5yxvd")
 description = "Edit Text"
 category = 3
 action = SubResource("InputEventAction_6qr24")
+metadata/_custom_type_script = "uid://dhed3wf723ulu"
+
+[sub_resource type="InputEventAction" id="InputEventAction_a8f07"]
+action = &"edit_link_text"
+
+[sub_resource type="Resource" id="Resource_h2jli"]
+script = ExtResource("3_5yxvd")
+description = "Edit Link"
+category = 3
+action = SubResource("InputEventAction_a8f07")
 metadata/_custom_type_script = "uid://dhed3wf723ulu"
 
 [sub_resource type="InputEventAction" id="InputEventAction_yxyff"]
@@ -617,7 +647,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 theme = ExtResource("1_udsxi")
 script = ExtResource("1_kwi40")
-shortcuts = Array[ExtResource("3_5yxvd")]([SubResource("Resource_a5gic"), SubResource("Resource_2wxcs"), SubResource("Resource_373hh"), SubResource("Resource_fbdnq"), SubResource("Resource_5yxvd"), SubResource("Resource_63qu3"), SubResource("Resource_kmhdj"), SubResource("Resource_fiw3n"), SubResource("Resource_6exhy"), SubResource("Resource_vn1k5"), SubResource("Resource_dksbf"), SubResource("Resource_in43r"), SubResource("Resource_1ead7"), SubResource("Resource_saurx"), SubResource("Resource_umfjm"), SubResource("Resource_t0wht"), SubResource("Resource_next4"), SubResource("Resource_cmy8o"), SubResource("Resource_4bog4"), SubResource("Resource_mhla1"), SubResource("Resource_57ihv"), SubResource("Resource_vemrf"), SubResource("Resource_h61p4"), SubResource("Resource_is1ew"), SubResource("Resource_oyn7c"), SubResource("Resource_pcxlj"), SubResource("Resource_hsamh"), SubResource("Resource_hllbb"), SubResource("Resource_kny7y"), SubResource("Resource_mffef"), SubResource("Resource_m813l"), SubResource("Resource_8noqg"), SubResource("Resource_8i55p"), SubResource("Resource_6qr24"), SubResource("Resource_yxyff"), SubResource("Resource_ljyty"), SubResource("Resource_sevt1"), SubResource("Resource_p6jue"), SubResource("Resource_u8sdy"), SubResource("Resource_n87lq"), SubResource("Resource_mpgeh"), SubResource("Resource_3hpud"), SubResource("Resource_o8vst"), SubResource("Resource_24wcn"), SubResource("Resource_u5bix"), SubResource("Resource_3erel"), SubResource("Resource_ukv85"), SubResource("Resource_y6gwm"), SubResource("Resource_mqswq"), SubResource("Resource_2y8uh"), SubResource("Resource_u47ru"), SubResource("Resource_utvfm"), SubResource("Resource_0ko7a"), SubResource("Resource_48kqa"), SubResource("Resource_5poyw"), SubResource("Resource_iqgta"), SubResource("Resource_bk6g5"), SubResource("Resource_38emt"), SubResource("Resource_tkwvq"), SubResource("Resource_tpgdn"), SubResource("Resource_pmrmu")])
+shortcuts = Array[ExtResource("3_5yxvd")]([SubResource("Resource_a5gic"), SubResource("Resource_2wxcs"), SubResource("Resource_373hh"), SubResource("Resource_fbdnq"), SubResource("Resource_5yxvd"), SubResource("Resource_63qu3"), SubResource("Resource_kmhdj"), SubResource("Resource_fiw3n"), SubResource("Resource_6exhy"), SubResource("Resource_vn1k5"), SubResource("Resource_dksbf"), SubResource("Resource_in43r"), SubResource("Resource_1ead7"), SubResource("Resource_assiw"), SubResource("Resource_saurx"), SubResource("Resource_umfjm"), SubResource("Resource_t0wht"), SubResource("Resource_next4"), SubResource("Resource_cmy8o"), SubResource("Resource_4bog4"), SubResource("Resource_mhla1"), SubResource("Resource_57ihv"), SubResource("Resource_vemrf"), SubResource("Resource_h61p4"), SubResource("Resource_is1ew"), SubResource("Resource_oyn7c"), SubResource("Resource_pcxlj"), SubResource("Resource_hsamh"), SubResource("Resource_hllbb"), SubResource("Resource_kny7y"), SubResource("Resource_d7rgq"), SubResource("Resource_mffef"), SubResource("Resource_m813l"), SubResource("Resource_h2jli"), SubResource("Resource_8noqg"), SubResource("Resource_8i55p"), SubResource("Resource_6qr24"), SubResource("Resource_yxyff"), SubResource("Resource_ljyty"), SubResource("Resource_sevt1"), SubResource("Resource_p6jue"), SubResource("Resource_u8sdy"), SubResource("Resource_n87lq"), SubResource("Resource_mpgeh"), SubResource("Resource_3hpud"), SubResource("Resource_o8vst"), SubResource("Resource_24wcn"), SubResource("Resource_u5bix"), SubResource("Resource_3erel"), SubResource("Resource_ukv85"), SubResource("Resource_y6gwm"), SubResource("Resource_mqswq"), SubResource("Resource_2y8uh"), SubResource("Resource_u47ru"), SubResource("Resource_utvfm"), SubResource("Resource_0ko7a"), SubResource("Resource_48kqa"), SubResource("Resource_5poyw"), SubResource("Resource_iqgta"), SubResource("Resource_bk6g5"), SubResource("Resource_38emt"), SubResource("Resource_tkwvq"), SubResource("Resource_tpgdn"), SubResource("Resource_pmrmu")])
 category_vbox = {
 0: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/CanvasShortcutsContainer/CanvasShortcutsVBox"),
 1: NodePath("MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/ToolsShortcutsContainer/ToolsShortcutsVBox"),

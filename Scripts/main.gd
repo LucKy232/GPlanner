@@ -18,6 +18,9 @@ extends Control
 @onready var load_file_confirmation: AcceptDialog = %LoadFileConfirmation
 @onready var close_tab_confirmation: AcceptDialog = %CloseTabConfirmation
 @onready var exit_tab_confirmation: AcceptDialog = %ExitTabConfirmation
+@onready var open_link_confirmation: AcceptDialog = %OpenLinkConfirmation
+@onready var confirm_link_label: Label = %ConfirmLinkLabel
+@onready var trust_link_checkbox: CheckBox = %TrustLinkCheckbox
 @onready var bottom_bar: ScrollContainer = %BottomBar
 @onready var file_tab_h_box: HBoxContainer = %FileTabHBox
 @onready var file_tab_bar: TabBar = %FileTabBar
@@ -70,6 +73,8 @@ var is_at_startup: bool = true
 var last_window_mode: Window.Mode = Window.Mode.MODE_WINDOWED		## When going to borderless fullscreen, remember the last Window.Mode
 var saved_window_mode: Window.Mode = Window.Mode.MODE_WINDOWED
 var saved_borderless_mode: bool = false
+var opening_link_element: LinkElement = null
+#var opening_link_entry: ListLinkEntry
 
 
 func _ready() -> void:
@@ -92,6 +97,7 @@ func _ready() -> void:
 	close_tab_confirmation.add_cancel_button(" Cancel ")
 	exit_tab_confirmation.add_button("     No     ", true, "no_save")
 	exit_tab_confirmation.add_cancel_button(" Cancel ")
+	open_link_confirmation.add_cancel_button(" Cancel ")
 	# Custom mouse cursors, except drawing tools
 	if drag_cursor_icon:
 		Input.set_custom_mouse_cursor(drag_cursor_icon, Input.CURSOR_DRAG, drag_cursor_icon.get_size() * 0.5)
@@ -194,17 +200,31 @@ func _process(_delta):
 	var input_enabled: bool = !disable_input()
 	if use_mouse_cursor_big_brush():
 		cursor_big_brush.position = get_local_mouse_position() - cursor_big_brush.size * 0.5
-	if Input.is_action_just_pressed("fullscreen_borderless") and !is_saving_images:
+	if Input.is_action_just_pressed("fullscreen_borderless", true) and !is_saving_images:
 		toggle_borderless_window()
-	if Input.is_action_just_pressed("exit_fullscreen_borderless") and get_window().mode == Window.MODE_FULLSCREEN and !is_saving_images:
+	if Input.is_action_just_pressed("exit_fullscreen_borderless", true) and get_window().mode == Window.MODE_FULLSCREEN and !is_saving_images:
 		toggle_borderless_window()
-	if Input.is_action_just_pressed("save_file") and input_enabled:
+	if Input.is_action_just_pressed("save_file", true) and input_enabled:
 		_on_save_button_pressed()
-	if Input.is_action_just_pressed("toggle_shortcut_info") and input_enabled:
+	if Input.is_action_just_pressed("toggle_shortcut_info", true) and input_enabled:
 		toggle_shortcut_info_panel()
-	if Input.is_action_just_pressed("edit_element"):
-		if selected_control_exists() and input_enabled and !Input.is_key_pressed(KEY_CTRL):
-			get_selected_control().enter_text_edit()
+	if Input.is_action_just_pressed("edit_element", true) and input_enabled:
+		if selected_control_exists():
+			var selected: CanvasElement = get_selected_control()
+			if selected is LinkElement:
+				selected.toggle_link_input(false)
+			selected.enter_text_edit()
+	if Input.is_action_just_pressed("open_link", true) and input_enabled:
+		if selected_control_exists():
+			var selected: CanvasElement = get_selected_control()
+			if selected is LinkElement:
+				selected._on_open_link_button_pressed()	# TODO change to main.gd - open_link() function
+	if Input.is_action_just_pressed("edit_link_text", true) and input_enabled:
+		if selected_control_exists():
+			var selected: CanvasElement = get_selected_control()
+			if selected is LinkElement:
+				selected.toggle_link_input(true)
+				selected.enter_text_edit()
 	if Input.is_action_pressed("ui_undo", true) and input_enabled and (input_repeat_timer.is_stopped() or first_input_repeat):
 		if canvases.has(cc) and canvases[cc].undo_redo.has_undo():
 			undo_action(canvases[cc].undo_redo)
@@ -522,6 +542,19 @@ func connect_planner_canvas_signals(new_canvas: PlannerCanvas) -> void:
 	new_canvas.single_style_setting_change_requested.connect(_on_canvas_single_style_setting_change_requested)
 	new_canvas.request_style_font_change.connect(_on_canvas_requested_style_font_change)
 	new_canvas.individual_style_font_change_requested.connect(_on_canvas_individual_style_font_change_requested)
+	new_canvas.request_open_link_element.connect(_on_request_open_link_element)
+
+
+func _on_request_open_link_element(element: LinkElement) -> void:
+	if element.trusted_link:
+		var link: String = element.get_link()
+		OS.shell_open(link)
+	else:
+		opening_link_element = element
+		var link: String = element.get_link()
+		open_link_confirmation.popup()
+		confirm_link_label.text = link
+		trust_link_checkbox.set_pressed_no_signal(false)
 
 
 # DrawingManager screenshots & saves the images & sends a signal when it's done
@@ -1577,3 +1610,14 @@ func _on_file_tab_bar_active_tab_rearranged(idx_to: int) -> void:
 		return
 	var idx_from: int = find_tab_index(cc)
 	move_tab_to_index(idx_from, idx_to)
+
+
+func _on_open_link_confirmation_confirmed() -> void:
+	if opening_link_element:
+		opening_link_element.set_link_trusted(trust_link_checkbox.button_pressed)
+		OS.shell_open(opening_link_element.get_link())
+
+
+func _on_open_link_confirmation_canceled() -> void:
+	if opening_link_element:
+		opening_link_element.set_link_trusted(false)
